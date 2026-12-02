@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Trees: walking down, and walking across · Asmita Hanchate</title>
+<meta name="description" content="Day 7 of my Data Structures series. When the data branches, recursion comes free. The two ways to walk a tree: DFS down (inorder, kth smallest, insert and delete in a BST, balanced tree) and BFS across (level order, right side view)." />
+<meta name="author" content="Asmita Hanchate" />
+<meta name="theme-color" content="#fbf7f0" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23bf4f2e'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='62' fill='%23fbf7f0' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Trees: walking down, and walking across" />
+<meta property="og:description" content="Day 7 of my Data Structures series: when the data branches, recursion comes free, and there are exactly two ways to walk the whole thing." />
+<meta property="og:url" content="https://asmitahanchate.github.io/blog/data-structures-07-trees.html" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Trees: walking down, and walking across" />
+<meta name="twitter:description" content="Day 7 of my Data Structures series: when the data branches, recursion comes free, and there are exactly two ways to walk the whole thing." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="blog.css" />
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="../" class="name">Asmita Hanchate</a>
+    <div class="links">
+      <a href="../#work">Work</a>
+      <a href="../#projects">Projects</a>
+      <a href="./" class="here">Writing</a>
+      <a href="../resume.pdf" target="_blank">Résumé</a>
+    </div>
+  </div>
+</nav>
+
+<div class="post wrap">
+
+  <header class="posthead">
+    <div class="crumb"><a href="./">Writing</a> &nbsp;/&nbsp; Data Structures</div>
+    <div class="kicker">Data Structures · Day 07</div>
+    <h1>Trees: <em>walking down, and walking across</em></h1>
+    <div class="byline">
+      <b>Asmita Hanchate</b><span class="sep">·</span>
+      <span>Dec 1, 2026</span><span class="sep">·</span>
+      <span>9 min read</span><span class="sep">·</span>
+      <span>Trees</span>
+    </div>
+  </header>
+
+  <article>
+    <p class="lede">Up to now the data has lived in a line. An array is a row, a linked list is a chain, and even binary search just walked a straight line inward from both ends. A tree is the first structure that <em>branches</em>: a node no longer points to one next, it points to a <code>left</code> and a <code>right</code>, and from there to more. The thing that worried me turned out to be the thing that saves you. Because a tree is made of smaller trees (every child is the root of its own subtree), the structure practically writes the recursion for you. And once I stopped seeing seven separate problems, they collapsed into one question asked two ways: do I walk this tree <strong>down</strong>, or <strong>across</strong>?</p>
+
+    <p>Every node looks like this, so I'll say it once:</p>
+<pre><code><span class="k">class</span> <span class="f">TreeNode</span>:
+    <span class="k">def</span> <span class="f">__init__</span>(self, val=<span class="n">0</span>, left=<span class="k">None</span>, right=<span class="k">None</span>):
+        self.val = val
+        self.left = left       <span class="c"># a whole subtree</span>
+        self.right = right      <span class="c"># another whole subtree</span></code></pre>
+
+    <h2><span class="pn">01</span>Walking down: inorder traversal</h2>
+    <p class="lc">LeetCode 94 · the base recursion, and a free superpower</p>
+    <p>Visiting every node is three lines once you lean on the recursion: handle the left subtree, then yourself, then the right subtree. That order (left, node, right) is called <em>inorder</em>, and I wrote it with an inner helper that appends to one shared list, so no call has to return anything, it just contributes.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">inorderTraversal</span>(self, root: Optional[<span class="f">TreeNode</span>]) <span class="k">-></span> List[<span class="f">int</span>]:
+        result = []
+        <span class="k">def</span> <span class="f">dfs</span>(node):
+            <span class="k">if</span> <span class="k">not</span> node:
+                <span class="k">return</span>                  <span class="c"># fell off the tree, nothing to do</span>
+            dfs(node.left)             <span class="c"># everything smaller, first</span>
+            result.append(node.val)    <span class="c"># then me</span>
+            dfs(node.right)            <span class="c"># then everything bigger</span>
+        dfs(root)
+        <span class="k">return</span> result</code></pre>
+    <div class="cx"><span>Time O(n)</span><span>Space O(h) stack</span></div>
+    <p>Here's the superpower hiding in that order. On a <strong>binary search tree</strong>, where every left child is smaller and every right child is bigger, walking left-node-right visits the values in <em>sorted order, for free</em>. No sorting step, just the traversal. That one fact does most of the work in the next problem, and it quietly returns in the one after that too.</p>
+
+    <h2><span class="pn">02</span>Kth Smallest in a BST</h2>
+    <p class="lc">LeetCode 230 · cashing in "inorder is sorted"</p>
+    <p>Find the k-th smallest value in a BST. Once you know inorder hands you the values already sorted, this is almost not a tree problem anymore: walk it inorder into a list, then return the k-th item. The only snag is that k is 1-indexed, so the answer sits at <code>result[k - 1]</code>.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">kthSmallest</span>(self, root: Optional[<span class="f">TreeNode</span>], k: <span class="f">int</span>) <span class="k">-></span> <span class="f">int</span>:
+        result = []
+        <span class="k">def</span> <span class="f">dfs</span>(node):
+            <span class="k">if</span> <span class="k">not</span> node:
+                <span class="k">return</span>
+            dfs(node.left)
+            result.append(node.val)
+            dfs(node.right)
+        dfs(root)
+        <span class="k">return</span> result[k - <span class="n">1</span>]          <span class="c"># inorder is sorted, so this is the kth smallest</span></code></pre>
+    <div class="cx"><span>Time O(n)</span><span>Space O(n)</span></div>
+    <p>The honest follow-up I noted to myself: I don't actually need the whole list. I can count down <code>k</code> inside the traversal and stop the instant I've seen enough, which turns the O(n) space into O(h) and bails out early. I kept the simple version because it makes the idea unmistakable, but the better answer is "stop when you've counted k."</p>
+
+    <h2><span class="pn">03</span>Insert into a BST</h2>
+    <p class="lc">LeetCode 701 · the re-attach idiom</p>
+    <p>Now I start changing the tree instead of just reading it, and this problem taught me the idiom that every structural edit below reuses. Recurse toward where the value belongs (right if it's bigger, left if smaller). An <em>empty spot</em> is exactly where it goes, so return a brand new node there. The trick is the line <code>root.left = self.insert(...)</code>: each call hands its (possibly rebuilt) subtree back up, and the parent re-attaches it. The tree reassembles itself on the way back out of the recursion.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">insertIntoBST</span>(self, root: Optional[<span class="f">TreeNode</span>], val: <span class="f">int</span>) <span class="k">-></span> Optional[<span class="f">TreeNode</span>]:
+        <span class="k">if</span> <span class="k">not</span> root:
+            <span class="k">return</span> <span class="f">TreeNode</span>(val)                       <span class="c"># empty spot = where it belongs</span>
+        <span class="k">if</span> val > root.val:
+            root.right = self.insertIntoBST(root.right, val)
+        <span class="k">elif</span> val &lt; root.val:
+            root.left = self.insertIntoBST(root.left, val)
+        <span class="k">return</span> root                                   <span class="c"># hand this subtree back to the parent</span></code></pre>
+    <div class="cx"><span>Time O(h)</span><span>Space O(h) stack</span></div>
+    <p>I went down in O(h), the height of the tree, not O(n). On a balanced tree that's O(log n); on a lopsided one it degrades to O(n). The whole appeal of a BST is keeping that height small so "go down" stays cheap.</p>
+
+    <h2><span class="pn">04</span>Delete from a BST</h2>
+    <p class="lc">LeetCode 450 · the re-attach idiom, with a twist</p>
+    <p>Deleting is the hardest of the seven, and it's the same idiom under pressure. Finding the node is the easy half. Removing it cleanly is three cases. If it has no left child, splice past it to the right child; no right child, splice to the left. The interesting case is <em>two</em> children, because you can't just leave a hole. The fix reaches straight back to Day 7's first idea: the node's <strong>inorder successor</strong>, the next value in sorted order, is the smallest value in its right subtree. Copy that value up into the node, then delete <em>that</em> smaller node from the right subtree, which is easy because it has no left child.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">deleteNode</span>(self, root: Optional[<span class="f">TreeNode</span>], key: <span class="f">int</span>) <span class="k">-></span> Optional[<span class="f">TreeNode</span>]:
+        <span class="k">if</span> <span class="k">not</span> root:
+            <span class="k">return</span> <span class="k">None</span>                       <span class="c"># return None, not False (False breaks the tree)</span>
+        <span class="k">if</span> key > root.val:
+            root.right = self.deleteNode(root.right, key)
+        <span class="k">elif</span> key &lt; root.val:
+            root.left = self.deleteNode(root.left, key)
+        <span class="k">else</span>:                                <span class="c"># found the node to remove</span>
+            <span class="k">if</span> <span class="k">not</span> root.left:
+                <span class="k">return</span> root.right            <span class="c"># 0 or 1 child: splice past it</span>
+            <span class="k">if</span> <span class="k">not</span> root.right:
+                <span class="k">return</span> root.left
+            succ = root.right                <span class="c"># 2 children: find inorder successor</span>
+            <span class="k">while</span> succ.left:                  <span class="c"># = smallest value in the right subtree</span>
+                succ = succ.left
+            root.val = succ.val              <span class="c"># copy it up</span>
+            root.right = self.deleteNode(root.right, succ.val)   <span class="c"># then delete it below</span>
+        <span class="k">return</span> root</code></pre>
+    <div class="cx"><span>Time O(h)</span><span>Space O(h) stack</span></div>
+    <p>My note for the day is in that first line. I originally returned <code>False</code> for an empty spot, which looks harmless, but it attaches a boolean where a node should be, and LeetCode's tree printer choked on it. <strong>Return <code>None</code>, not <code>False</code></strong>: an empty subtree is a real value in this world, and it has to be the right kind of nothing.</p>
+
+    <h2><span class="pn">05</span>Balanced Binary Tree</h2>
+    <p class="lc">LeetCode 110 · return the answer and the measurement together</p>
+    <p>Is every node's two subtrees within a height of 1 of each other? The naive read computes a height function, then calls it at every node, which re-walks the same subtrees over and over and lands at O(n²). The fix is a trick I want to keep: have one bottom-up DFS return <em>two</em> things at once, <code>[is this balanced?, how tall is it]</code>. A node is balanced when both children are balanced and their heights differ by at most one, and its height is one plus the taller child. One pass, O(n), because nothing gets measured twice.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">isBalanced</span>(self, root: Optional[<span class="f">TreeNode</span>]) <span class="k">-></span> <span class="f">bool</span>:
+        <span class="k">def</span> <span class="f">dfs</span>(node):
+            <span class="k">if</span> <span class="k">not</span> node:
+                <span class="k">return</span> [<span class="k">True</span>, <span class="n">0</span>]              <span class="c"># [balanced?, height]</span>
+            left, right = dfs(node.left), dfs(node.right)
+            balanced = (left[<span class="n">0</span>] <span class="k">and</span> right[<span class="n">0</span>]
+                        <span class="k">and</span> <span class="f">abs</span>(left[<span class="n">1</span>] - right[<span class="n">1</span>]) &lt;= <span class="n">1</span>)
+            <span class="k">return</span> [balanced, <span class="n">1</span> + <span class="f">max</span>(left[<span class="n">1</span>], right[<span class="n">1</span>])]
+        <span class="k">return</span> dfs(root)[<span class="n">0</span>]</code></pre>
+    <div class="cx"><span>Time O(n)</span><span>Space O(h) stack</span></div>
+    <p>Carrying the measurement along with the answer, instead of recomputing it from the top each time, is the same instinct as Day 1's hash map and Day 4's prefix sums: do the work once, on the way, and never pay for it again.</p>
+
+    <h2><span class="pn">06</span>Walking across: BFS, level by level</h2>
+    <p class="lc">LeetCode 102 and 199 · the queue, and one snapshot</p>
+    <p>Everything above went <em>down</em>. Some questions are about going <em>across</em> instead, reading a tree one full row at a time, and that calls for a different tool: a queue, processed breadth-first. The one idea that makes level-order work is a snapshot. At the top of each loop the queue holds exactly one level, so I freeze its length <em>before</em> the loop and process precisely that many nodes, letting their children pile up at the back for the next round.</p>
+<pre><code><span class="k">from</span> collections <span class="k">import</span> deque
+
+<span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">levelOrder</span>(self, root: Optional[<span class="f">TreeNode</span>]) <span class="k">-></span> List[List[<span class="f">int</span>]]:
+        result = []
+        q = deque()
+        <span class="k">if</span> root:
+            q.append(root)
+        <span class="k">while</span> q:
+            level = []
+            <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(<span class="f">len</span>(q)):          <span class="c"># len(q) now = this whole level, frozen</span>
+                node = q.popleft()
+                level.append(node.val)
+                <span class="k">if</span> node.left:
+                    q.append(node.left)
+                <span class="k">if</span> node.right:
+                    q.append(node.right)
+            result.append(level)            <span class="c"># one row done</span>
+        <span class="k">return</span> result</code></pre>
+    <div class="cx"><span>Time O(n)</span><span>Space O(n) queue</span></div>
+    <p>Once that template is in hand, <strong>Right Side View</strong> (what you'd see standing to the right of the tree) is a one-line variation: before draining each level, the rightmost node is just <code>q[-1]</code>, so grab its value and then process the row exactly as before.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">rightSideView</span>(self, root: Optional[<span class="f">TreeNode</span>]) <span class="k">-></span> List[<span class="f">int</span>]:
+        result, q = [], deque()
+        <span class="k">if</span> root:
+            q.append(root)
+        <span class="k">while</span> q:
+            result.append(q[-<span class="n">1</span>].val)           <span class="c"># rightmost of the level, before we drain it</span>
+            <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(<span class="f">len</span>(q)):
+                node = q.popleft()
+                <span class="k">if</span> node.left:
+                    q.append(node.left)
+                <span class="k">if</span> node.right:
+                    q.append(node.right)
+        <span class="k">return</span> result</code></pre>
+    <div class="cx"><span>Time O(n)</span><span>Space O(n) queue</span></div>
+
+    <div class="callout">
+      <div class="t">The pattern, in one sentence</div>
+      <p>A tree is made of smaller trees, so recursion comes free, and there are exactly two ways to walk one. Go <strong>down with DFS</strong> when the question is about order or structure (inorder gives a BST's values sorted; edits recurse down and <strong>re-attach on the way back up</strong>; measure the answer and its height together in one bottom-up pass). Go <strong>across with BFS and a queue</strong> when the question is about levels, freezing <code>len(q)</code> to grab exactly one row at a time.</p>
+    </div>
+
+    <h2>Why I'm writing this one down</h2>
+    <p>Seven days in, the branching I was dreading turned out to be a gift, not a tax. Because every child is just another tree, I almost never wrote a loop: I described what to do with a node and its two subtrees, and recursion did the descending. The lesson that will stick is how few primitives this really is. Reading in order, editing by re-attaching, measuring bottom-up, these are all the same downward recursion wearing different jobs, and the moment a question turned sideways (whole rows, the right edge) I swapped the call stack for a queue and the shape stayed just as simple. The prettiest callback, again, was a quiet one: deleting a node with two children needs its inorder successor, which is nothing more than "the next value in sorted order," the exact thing the very first traversal of the day handed me for free.</p>
+    <p><strong>Next up (Day 8):</strong> back to binary search, but the sneaky kind, the problems where there's no sorted array in sight and you have to notice one hiding. Finding a peak with no target to compare against, searching a 2D matrix as if it were one long row, and Koko eating bananas, where the thing you binary search over isn't the input at all, it's the answer.</p>
+  </article>
+
+  <div class="pfoot">
+    <a href="./">← All Data Structures posts</a>
+    <a href="https://github.com/asmitahanchate/neetcode150/tree/main/Trees" target="_blank" rel="noopener">See the code on GitHub ↗</a>
+  </div>
+
+</div>
+
+<footer>
+  <div class="f-in wrap">
+    <div class="links">
+      <a href="../">Home</a>
+      <a href="mailto:asmita.hanchate0604@gmail.com">Email</a>
+      <a href="https://linkedin.com/in/asmitahanchate" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/asmitahanchate" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <div class="fine">© 2026 Asmita Hanchate · Data Structures, day by day.</div>
+  </div>
+</footer>
+
+<script>
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

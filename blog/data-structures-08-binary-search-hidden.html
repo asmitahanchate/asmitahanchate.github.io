@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Binary Search: when the sorted thing is hiding · Asmita Hanchate</title>
+<meta name="description" content="Day 8 of my Data Structures series. Binary search without an obvious sorted array: finding a peak with no target, a 2D matrix read as one long row, Koko eating bananas (binary search on the answer), and a time-based key-value store. The skill is spotting what's monotonic." />
+<meta name="author" content="Asmita Hanchate" />
+<meta name="theme-color" content="#fbf7f0" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23bf4f2e'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='62' fill='%23fbf7f0' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Binary Search: when the sorted thing is hiding" />
+<meta property="og:description" content="Day 8 of my Data Structures series: binary search only needs something monotonic, not a sorted array. The skill is noticing what it is." />
+<meta property="og:url" content="https://asmitahanchate.github.io/blog/data-structures-08-binary-search-hidden.html" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Binary Search: when the sorted thing is hiding" />
+<meta name="twitter:description" content="Day 8 of my Data Structures series: binary search only needs something monotonic, not a sorted array. The skill is noticing what it is." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="blog.css" />
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="../" class="name">Asmita Hanchate</a>
+    <div class="links">
+      <a href="../#work">Work</a>
+      <a href="../#projects">Projects</a>
+      <a href="./" class="here">Writing</a>
+      <a href="../resume.pdf" target="_blank">Résumé</a>
+    </div>
+  </div>
+</nav>
+
+<div class="post wrap">
+
+  <header class="posthead">
+    <div class="crumb"><a href="./">Writing</a> &nbsp;/&nbsp; Data Structures</div>
+    <div class="kicker">Data Structures · Day 08</div>
+    <h1>Binary Search: <em>when the sorted thing is hiding</em></h1>
+    <div class="byline">
+      <b>Asmita Hanchate</b><span class="sep">·</span>
+      <span>Dec 6, 2026</span><span class="sep">·</span>
+      <span>9 min read</span><span class="sep">·</span>
+      <span>Binary Search</span>
+    </div>
+  </header>
+
+  <article>
+    <p class="lede">Day 6 was binary search on an array that was handed to me sorted, or at least sorted-then-rotated. These problems don't do me that favour. The array isn't sorted, or there's no target to look for, or the input isn't even the thing worth searching. And yet binary search is still the answer to every one of them, which forced the real lesson out into the open: binary search never actually needed a sorted array. It needs something <strong>monotonic</strong>, some quantity that only ever moves in one direction, so that checking the middle tells you which half to drop. The whole skill today was noticing what that monotonic thing is when nobody points at it.</p>
+
+    <h2><span class="pn">01</span>Finding a peak, with no target</h2>
+    <p class="lc">LeetCode 162 and 852 · search a direction, not a value</p>
+    <p>Find any index whose value is bigger than both neighbours, with the ends treated as negative infinity. Nothing is sorted and there's no target, so what is there to binary search? The slope. If the middle is on an upward slope (its right neighbour is bigger), a peak has to exist somewhere to the right, because the array can't climb forever. So walk uphill. That one guarantee replaces the target entirely.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">findPeakElement</span>(self, nums: List[<span class="f">int</span>]) <span class="k">-></span> <span class="f">int</span>:
+        left, right = <span class="n">0</span>, <span class="f">len</span>(nums) - <span class="n">1</span>
+        <span class="k">while</span> left &lt; right:
+            mid = (left + right) // <span class="n">2</span>
+            <span class="k">if</span> nums[mid] > nums[mid + <span class="n">1</span>]:
+                right = mid             <span class="c"># downhill: a peak is at mid or to its left</span>
+            <span class="k">else</span>:
+                left = mid + <span class="n">1</span>          <span class="c"># uphill: a peak must be to the right</span>
+        <span class="k">return</span> left                      <span class="c"># left == right, standing on a peak</span></code></pre>
+    <div class="cx"><span>Time O(log n)</span><span>Space O(1)</span></div>
+    <p>My first version of this was twice as long, because I special-cased index <code>0</code> and <code>n - 1</code> by hand, convinced the ends needed guarding. They don't. The <code>while left &lt; right</code> loop (strictly less than, and <code>right = mid</code> rather than <code>mid - 1</code>) can never step off either edge, and it keeps narrowing until the two pointers land on the same index, which is always a peak. <strong>Peak Index in a Mountain Array</strong> (LeetCode 852) is the exact same loop: there the input is promised to go strictly up then strictly down, so there's only one peak, and not a single edge case is needed. Seeing the identical six lines solve both, one with a guarantee and one without, is what made the slope idea stick.</p>
+
+    <h2><span class="pn">02</span>A 2D matrix, read as one long row</h2>
+    <p class="lc">LeetCode 74 · the sorted list folded into a grid</p>
+    <p>The matrix has each row sorted, and every row starts higher than the previous row ends. Written out, that means the whole grid is already one long sorted list, just wrapped into rows for display. So I don't need a clever 2D search, I need to <em>unwrap</em> it: binary search the range <code>0 .. m*n - 1</code> as if it were flat, and convert each flat index back to a cell with one divide and one modulo.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">searchMatrix</span>(self, matrix: List[List[<span class="f">int</span>]], target: <span class="f">int</span>) <span class="k">-></span> <span class="f">bool</span>:
+        rows, cols = <span class="f">len</span>(matrix), <span class="f">len</span>(matrix[<span class="n">0</span>])
+        left, right = <span class="n">0</span>, rows * cols - <span class="n">1</span>      <span class="c"># pretend it's one sorted row</span>
+        <span class="k">while</span> left &lt;= right:
+            mid = (left + right) // <span class="n">2</span>
+            val = matrix[mid // cols][mid % cols]   <span class="c"># unfold the flat index into a cell</span>
+            <span class="k">if</span> target > val:
+                left = mid + <span class="n">1</span>
+            <span class="k">elif</span> target &lt; val:
+                right = mid - <span class="n">1</span>
+            <span class="k">else</span>:
+                <span class="k">return</span> <span class="k">True</span>
+        <span class="k">return</span> <span class="k">False</span></code></pre>
+    <div class="cx"><span>Time O(log(m·n))</span><span>Space O(1)</span></div>
+    <p>I did write the two-search version first, binary search the rows to find which one could hold the target, then binary search the columns inside it, and it's perfectly good at O(log m + log n), which is the same O(log(m·n)) anyway. But <code>mid // cols</code> for the row and <code>mid % cols</code> for the column is the version I want to remember, because it reframes the whole problem: there was never a 2D search here, only a 1D one in disguise. (This is one I flagged to come back to, because the index math is the kind of thing that feels obvious once and then evaporates.)</p>
+
+    <h2><span class="pn">03</span>Koko eating bananas</h2>
+    <p class="lc">LeetCode 875 · binary search on the answer itself</p>
+    <p>This is the problem that reorganised how I think about binary search. Koko eats bananas at some speed <code>k</code> per hour across several piles, and I need the slowest <code>k</code> that finishes within <code>h</code> hours. The piles aren't sorted, and sorting them wouldn't help, because the thing I'm searching for isn't <em>in</em> the piles at all. It's the speed. And the speed has the one property binary search cares about: it's monotonic. A faster <code>k</code> can only mean equal or fewer hours, never more. So the answer space, every speed from <code>1</code> to the biggest pile, is itself sorted by "does this finish in time," flipping from no to yes exactly once. I binary search <em>that</em>.</p>
+<pre><code><span class="k">import</span> math
+
+<span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">minEatingSpeed</span>(self, piles: List[<span class="f">int</span>], h: <span class="f">int</span>) <span class="k">-></span> <span class="f">int</span>:
+        left, right = <span class="n">1</span>, <span class="f">max</span>(piles)       <span class="c"># speed 0 would divide by zero</span>
+        res = right
+        <span class="k">while</span> left &lt;= right:
+            k = (left + right) // <span class="n">2</span>
+            hours = <span class="f">sum</span>(math.ceil(p / k) <span class="k">for</span> p <span class="k">in</span> piles)
+            <span class="k">if</span> hours &lt;= h:
+                res = <span class="f">min</span>(res, k)            <span class="c"># k works: remember it, then try slower</span>
+                right = k - <span class="n">1</span>
+            <span class="k">else</span>:
+                left = k + <span class="n">1</span>                 <span class="c"># too slow: must go faster</span>
+        <span class="k">return</span> res</code></pre>
+    <div class="cx"><span>Time O(n · log(max pile))</span><span>Space O(1)</span></div>
+    <p>The shift is worth saying plainly: here binary search doesn't look things up, it <em>decides</em>. Each step guesses a speed, asks a yes-or-no question (can she finish in time?), and throws away half the remaining guesses. Any time a problem asks for the smallest or largest value that still satisfies some condition, and that condition only flips once as the value grows, you can binary search the range of possible answers even when the input looks nothing like a sorted list. That reframing unlocks a whole category.</p>
+
+    <h2><span class="pn">04</span>A time-based key-value store</h2>
+    <p class="lc">LeetCode 981 · binary search living inside a data structure</p>
+    <p>Store values under a key stamped with a time, and on lookup return the value from the latest timestamp at or before the one asked for. The trick is noticing the sorted thing is created for free: timestamps for a key only ever arrive increasing, so each key's list is already sorted by time. A lookup is then a binary search for a <em>boundary</em>, the largest timestamp that doesn't exceed the query, which is exactly the "floor" idea from Day 6's boundary finder.</p>
+<pre><code><span class="k">class</span> <span class="f">TimeMap</span>:
+    <span class="k">def</span> <span class="f">__init__</span>(self):
+        self.store = {}                     <span class="c"># key -> list of [value, timestamp]</span>
+
+    <span class="k">def</span> <span class="f">set</span>(self, key: <span class="f">str</span>, value: <span class="f">str</span>, timestamp: <span class="f">int</span>) <span class="k">-></span> <span class="k">None</span>:
+        <span class="k">if</span> key <span class="k">not</span> <span class="k">in</span> self.store:          <span class="c"># create the list before appending</span>
+            self.store[key] = []
+        self.store[key].append([value, timestamp])
+
+    <span class="k">def</span> <span class="f">get</span>(self, key: <span class="f">str</span>, timestamp: <span class="f">int</span>) <span class="k">-></span> <span class="f">str</span>:
+        res = <span class="s">""</span>
+        values = self.store.get(key, [])
+        left, right = <span class="n">0</span>, <span class="f">len</span>(values) - <span class="n">1</span>
+        <span class="k">while</span> left &lt;= right:
+            mid = (left + right) // <span class="n">2</span>
+            <span class="k">if</span> values[mid][<span class="n">1</span>] &lt;= timestamp:
+                res = values[mid][<span class="n">0</span>]        <span class="c"># candidate: save it, look right for a later one</span>
+                left = mid + <span class="n">1</span>
+            <span class="k">else</span>:
+                right = mid - <span class="n">1</span>
+        <span class="k">return</span> res</code></pre>
+    <div class="cx"><span>set O(1)</span><span>get O(log n)</span></div>
+    <p>My note for the day is a small one that cost me real minutes: in <code>set</code>, I first wrote <code>if key in self.store</code> when I meant <code>if key not in self.store</code>, so the very first write to any key skipped making its list and then threw a <code>KeyError</code>. The logic was right and one word was wrong. The bigger idea here is that binary search isn't always the whole solution, sometimes it's just the fast lookup tucked inside a structure you designed to keep its data sorted in the first place.</p>
+
+    <h2><span class="pn">05</span>The one I owe a redo</h2>
+    <p class="lc">LeetCode 1095 (Hard) · find a value in a mountain array</p>
+    <p>I'll be honest, the way I try to be on every one of these: this one I got working and do not yet fully own. A mountain array goes up then down, you can only peek at values through a limited API, and you want the smallest index holding the target. It's the whole day stacked into one problem: binary search for the peak, then binary search the uphill half, and if that misses, binary search the downhill half. The uphill half gets checked first because a value can live on both slopes and the smallest index wins.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">findInMountainArray</span>(self, target: <span class="f">int</span>, mountainArr) <span class="k">-></span> <span class="f">int</span>:
+        <span class="k">def</span> <span class="f">search</span>(lo, hi, ascending):
+            <span class="k">while</span> lo &lt;= hi:
+                mid = (lo + hi) // <span class="n">2</span>
+                val = mountainArr.get(mid)
+                <span class="k">if</span> val == target:
+                    <span class="k">return</span> mid
+                <span class="k">elif</span> (val > target) == ascending:   <span class="c"># one check serves both slopes</span>
+                    hi = mid - <span class="n">1</span>
+                <span class="k">else</span>:
+                    lo = mid + <span class="n">1</span>
+            <span class="k">return</span> -<span class="n">1</span>
+
+        lo, hi = <span class="n">0</span>, mountainArr.length() - <span class="n">1</span>
+        <span class="k">while</span> lo &lt; hi:                          <span class="c"># 1. find the peak</span>
+            mid = (lo + hi) // <span class="n">2</span>
+            <span class="k">if</span> mountainArr.get(mid) > mountainArr.get(mid + <span class="n">1</span>):
+                hi = mid
+            <span class="k">else</span>:
+                lo = mid + <span class="n">1</span>
+        peak = lo
+
+        found = search(<span class="n">0</span>, peak, <span class="k">True</span>)          <span class="c"># 2. uphill first (smallest index)</span>
+        <span class="k">return</span> found <span class="k">if</span> found != -<span class="n">1</span> <span class="k">else</span> search(peak + <span class="n">1</span>, mountainArr.length() - <span class="n">1</span>, <span class="k">False</span>)   <span class="c"># 3. then downhill</span></code></pre>
+    <div class="cx"><span>Time O(log n)</span><span>Space O(1)</span></div>
+    <p>The clever part I want to internalise is <code>(val > target) == ascending</code>: one comparison that flips its meaning depending on which slope you're on, so a single search function handles both the rising and falling halves. It reads as magic right now, which is exactly why it's on my list to re-solve from scratch. Getting an answer accepted and genuinely understanding why it's correct are two different finish lines, and I only crossed the first.</p>
+
+    <div class="callout">
+      <div class="t">The pattern, in one sentence</div>
+      <p>Binary search never required a sorted array, only something <strong>monotonic</strong>, a quantity that moves one way so the middle tells you which half to drop. Find it even when it's hidden: the <strong>slope</strong> of a peak, a grid <strong>unfolded</strong> into one long row, timestamps that <strong>arrive sorted</strong>. And when the thing you want isn't in the input at all, <strong>binary search the answer</strong>: guess a value, ask one yes-or-no question, halve the possibilities.</p>
+    </div>
+
+    <h2>Why I'm writing this one down</h2>
+    <p>Day 6 taught me the mechanics of binary search. Day 8 taught me its real reach, and it's much wider than "find a number in a sorted list." The move that keeps paying off is a question I now ask on reflex: <em>what here only ever goes one direction?</em> Sometimes it's obvious (a sorted matrix), sometimes it's the shape of the data (a slope, an increasing timestamp), and sometimes, like Koko, there's nothing monotonic in the input so you invent the monotonic thing yourself, by searching the space of possible answers and testing each guess. That last trick felt like a different technique entirely until I saw it was the same halving with the same proof underneath. And I'm leaving the mountain-array problem marked unfinished on purpose, because pretending I've mastered something I've only passed would defeat the entire point of writing these down.</p>
+    <p><strong>Next up (Day 9):</strong> graphs, where the connections stop being as tidy as a tree's two children. I start on the gentlest on-ramp, grids: islands in a map of land and water, flood fill, rotting oranges spreading one minute at a time. It turns out a grid is just a graph in disguise, and the BFS and DFS from Day 7 are already most of the toolkit.</p>
+  </article>
+
+  <div class="pfoot">
+    <a href="./">← All Data Structures posts</a>
+    <a href="https://github.com/asmitahanchate/neetcode150/tree/main/Binary%20Search" target="_blank" rel="noopener">See the code on GitHub ↗</a>
+  </div>
+
+</div>
+
+<footer>
+  <div class="f-in wrap">
+    <div class="links">
+      <a href="../">Home</a>
+      <a href="mailto:asmita.hanchate0604@gmail.com">Email</a>
+      <a href="https://linkedin.com/in/asmitahanchate" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/asmitahanchate" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <div class="fine">© 2026 Asmita Hanchate · Data Structures, day by day.</div>
+  </div>
+</footer>
+
+<script>
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

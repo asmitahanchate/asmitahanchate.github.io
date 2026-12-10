@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Graphs: the grid is a graph · Asmita Hanchate</title>
+<meta name="description" content="Day 9 of my Data Structures series. Graphs, starting on the gentlest on-ramp: a grid. Number of islands, flood fill, max area of an island, rotting oranges, and shortest path in a binary matrix. A grid is just a graph in disguise, and the DFS and BFS from the trees day are already most of the toolkit." />
+<meta name="author" content="Asmita Hanchate" />
+<meta name="theme-color" content="#fbf7f0" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23bf4f2e'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='62' fill='%23fbf7f0' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Graphs: the grid is a graph" />
+<meta property="og:description" content="Day 9 of my Data Structures series: the gentlest way into graphs is a grid, and the BFS and DFS from the trees day are already most of the toolkit." />
+<meta property="og:url" content="https://asmitahanchate.github.io/blog/data-structures-09-graphs.html" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Graphs: the grid is a graph" />
+<meta name="twitter:description" content="Day 9 of my Data Structures series: the gentlest way into graphs is a grid, and the BFS and DFS from the trees day are already most of the toolkit." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="blog.css" />
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="../" class="name">Asmita Hanchate</a>
+    <div class="links">
+      <a href="../#work">Work</a>
+      <a href="../#projects">Projects</a>
+      <a href="./" class="here">Writing</a>
+      <a href="../resume.pdf" target="_blank">Résumé</a>
+    </div>
+  </div>
+</nav>
+
+<div class="post wrap">
+
+  <header class="posthead">
+    <div class="crumb"><a href="./">Writing</a> &nbsp;/&nbsp; Data Structures</div>
+    <div class="kicker">Data Structures · Day 09</div>
+    <h1>Graphs: <em>the grid is a graph</em></h1>
+    <div class="byline">
+      <b>Asmita Hanchate</b><span class="sep">·</span>
+      <span>Dec 9, 2026</span><span class="sep">·</span>
+      <span>9 min read</span><span class="sep">·</span>
+      <span>Graphs</span>
+    </div>
+  </header>
+
+  <article>
+    <p class="lede">Graphs were the topic I'd been quietly dreading, because the word conjures tangled webs of nodes and edges with no shape to hold onto. So I was relieved to find the standard way in is the tamest thing imaginable: a grid. A 2D grid of cells <em>is</em> a graph, you just don't usually draw it that way. Every cell is a node, and its edges are the neighbours directly up, down, left and right. Once I let myself see it like that, the whole day became the same two walks I already knew from trees, <strong>DFS</strong> down and <strong>BFS</strong> across, with exactly one new chore attached. A tree can never loop back on itself, so you reach every node exactly once for free. A grid can loop back, so this time I have to remember where I've been myself.</p>
+
+    <h2><span class="pn">01</span>Counting islands</h2>
+    <p class="lc">LeetCode 200 · the grid is a graph, and you mark your own visited</p>
+    <p>A grid of <code>"1"</code> (land) and <code>"0"</code> (water), and I want the number of islands, where an island is land connected up, down, left or right. Every unvisited piece of land is the start of a new island, so I count it and then walk the entire island to mark it seen, so I never count any of it again. Walking it is just DFS on the cell's four neighbours. The one new idea is the marking: the cleanest trick is to <em>sink</em> each land cell as I reach it, turning the <code>"1"</code> into a <code>"0"</code> so the grid itself becomes my record of where I've been.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">numIslands</span>(self, grid: List[List[<span class="f">str</span>]]) <span class="k">-></span> <span class="f">int</span>:
+        ROWS, COLS = <span class="f">len</span>(grid), <span class="f">len</span>(grid[<span class="n">0</span>])
+        directions = [[<span class="n">1</span>,<span class="n">0</span>],[-<span class="n">1</span>,<span class="n">0</span>],[<span class="n">0</span>,<span class="n">1</span>],[<span class="n">0</span>,-<span class="n">1</span>]]
+
+        <span class="k">def</span> <span class="f">dfs</span>(r, c):
+            <span class="k">if</span> r &lt; <span class="n">0</span> <span class="k">or</span> c &lt; <span class="n">0</span> <span class="k">or</span> r == ROWS <span class="k">or</span> c == COLS <span class="k">or</span> grid[r][c] == <span class="s">"0"</span>:
+                <span class="k">return</span>
+            grid[r][c] = <span class="s">"0"</span>                  <span class="c"># sink it: the grid is now its own visited map</span>
+            <span class="k">for</span> dr, dc <span class="k">in</span> directions:
+                dfs(r + dr, c + dc)
+
+        count = <span class="n">0</span>
+        <span class="k">for</span> r <span class="k">in</span> <span class="f">range</span>(ROWS):
+            <span class="k">for</span> c <span class="k">in</span> <span class="f">range</span>(COLS):
+                <span class="k">if</span> grid[r][c] == <span class="s">"1"</span>:
+                    dfs(r, c)                 <span class="c"># drown the whole island</span>
+                    count += <span class="n">1</span>              <span class="c"># one island, counted once</span>
+        <span class="k">return</span> count</code></pre>
+    <div class="cx"><span>Time O(m·n)</span><span>Space O(m·n)</span></div>
+    <p>I also wrote a BFS version with an explicit <code>visited</code> set instead of sinking, and it's just as correct. The two options are the whole lesson of the day in miniature: either you overwrite the grid as you go, or you keep a <code>set</code> of the cells you've touched. One mutates the input, one doesn't, but both exist for the same reason, which is that a grid has cycles and a tree doesn't. Forget to mark visited and the walk circles back into cells it already cleared, counts them again, and in the worst case never stops. That single habit is the only thing separating a graph traversal from a tree one.</p>
+
+    <h2><span class="pn">02</span>Flood fill</h2>
+    <p class="lc">LeetCode 733 · the simplest spread, and the one I had to redo</p>
+    <p>Start at one pixel, and repaint it and every same-coloured pixel connected to it. This is the gentlest possible graph walk, so I used BFS and skipped the <code>visited</code> set entirely: I recolour each cell the moment I queue it, which means the new colour itself is the mark that says "already handled." The only neighbours I spread to are the ones that still hold the <em>original</em> colour.</p>
+<pre><code><span class="k">from</span> collections <span class="k">import</span> deque
+
+<span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">floodFill</span>(self, image: List[List[<span class="f">int</span>]], sr: <span class="f">int</span>, sc: <span class="f">int</span>, color: <span class="f">int</span>) <span class="k">-></span> List[List[<span class="f">int</span>]]:
+        orig = image[sr][sc]
+        <span class="k">if</span> orig == color:
+            <span class="k">return</span> image                 <span class="c"># already that colour: nothing to spread, and BFS would never stop</span>
+        ROWS, COLS = <span class="f">len</span>(image), <span class="f">len</span>(image[<span class="n">0</span>])
+        directions = [[<span class="n">1</span>,<span class="n">0</span>],[-<span class="n">1</span>,<span class="n">0</span>],[<span class="n">0</span>,<span class="n">1</span>],[<span class="n">0</span>,-<span class="n">1</span>]]
+        q = deque([(sr, sc)])
+        image[sr][sc] = color             <span class="c"># recolour on the way in, so the colour IS the visited mark</span>
+        <span class="k">while</span> q:
+            r, c = q.popleft()
+            <span class="k">for</span> dr, dc <span class="k">in</span> directions:
+                nr, nc = r + dr, c + dc
+                <span class="k">if</span> nr &lt; <span class="n">0</span> <span class="k">or</span> nc &lt; <span class="n">0</span> <span class="k">or</span> nr == ROWS <span class="k">or</span> nc == COLS <span class="k">or</span> image[nr][nc] != orig:
+                    <span class="k">continue</span>
+                image[nr][nc] = color
+                q.append((nr, nc))
+        <span class="k">return</span> image</code></pre>
+    <div class="cx"><span>Time O(m·n)</span><span>Space O(m·n)</span></div>
+    <p>That early return is subtler than it looks, and it's the part I wasn't sure about the first time through. If the start already holds the target colour, I have to bail out immediately, because without it every cell I "recolour" would still equal the original colour, so the spread condition would keep matching the cells I just touched and the queue would never drain. The colour-as-visited trick only works when the new colour is actually different.</p>
+    <p>I'm flagging this one honestly: I got it accepted, then tried to rewrite it from a blank file to prove I understood it, and made four separate mistakes before it ran. I wrote the early return comparing against the original colour (always true, so it bailed on everything), forgot to define <code>ROWS</code> and <code>COLS</code> at all, flipped the bounds check so it skipped the neighbours that were actually inside the grid, and put the recolour-and-queue lines outside the direction loop so only one neighbour ever got added. Every one of those ran clean in my head and broke on the machine. It's marked in my repo with a plain <code>TODO: come back to this</code>, because passing once and being able to rebuild it cold are clearly not the same skill yet.</p>
+
+    <h2><span class="pn">03</span>The biggest island</h2>
+    <p class="lc">LeetCode 695 · a DFS that returns a number</p>
+    <p>Same grid, same walk, but now instead of counting islands I want the area of the largest one. The shift is small and worth holding onto: the DFS stops returning nothing and starts <em>returning a count</em>. Out of bounds, water, or already visited contributes <code>0</code>; a fresh land cell contributes <code>1</code> plus whatever its four neighbours return. The island's size falls out of the recursion on its own.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">maxAreaOfIsland</span>(self, grid: List[List[<span class="f">int</span>]]) <span class="k">-></span> <span class="f">int</span>:
+        ROWS, COLS = <span class="f">len</span>(grid), <span class="f">len</span>(grid[<span class="n">0</span>])
+        visited = <span class="f">set</span>()
+
+        <span class="k">def</span> <span class="f">dfs</span>(r, c):
+            <span class="k">if</span> r &lt; <span class="n">0</span> <span class="k">or</span> r == ROWS <span class="k">or</span> c &lt; <span class="n">0</span> <span class="k">or</span> c == COLS <span class="k">or</span> grid[r][c] == <span class="n">0</span> <span class="k">or</span> (r, c) <span class="k">in</span> visited:
+                <span class="k">return</span> <span class="n">0</span>
+            visited.add((r, c))
+            <span class="k">return</span> <span class="n">1</span> + dfs(r+<span class="n">1</span>, c) + dfs(r-<span class="n">1</span>, c) + dfs(r, c+<span class="n">1</span>) + dfs(r, c-<span class="n">1</span>)
+
+        area = <span class="n">0</span>
+        <span class="k">for</span> r <span class="k">in</span> <span class="f">range</span>(ROWS):
+            <span class="k">for</span> c <span class="k">in</span> <span class="f">range</span>(COLS):
+                <span class="k">if</span> grid[r][c] == <span class="n">1</span>:
+                    area = <span class="f">max</span>(area, dfs(r, c))   <span class="c"># keep the best island seen</span>
+        <span class="k">return</span> area</code></pre>
+    <div class="cx"><span>Time O(m·n)</span><span>Space O(m·n)</span></div>
+    <p>Here I deliberately used a <code>visited</code> set rather than sinking the grid, because this time I didn't want to destroy the input, and seeing the two problems side by side is what made the choice feel like a choice rather than a coin flip. I'll admit a small untidiness too: in my file I kept a second, BFS solution sitting just below the <code>return</code>, which means it never actually runs. I left it there on purpose as a reference to myself, a reminder that the same island can be measured by walking it deep or walking it wide, and the answer is identical either way.</p>
+
+    <h2><span class="pn">04</span>Rotting oranges</h2>
+    <p class="lc">LeetCode 994 · many starts at once, and counting the minutes</p>
+    <p>A grid of empty cells, fresh oranges and rotten ones. Every minute, each rotten orange rots its fresh neighbours, and I want how many minutes until nothing fresh is left, or <code>-1</code> if some orange can never be reached. The rot spreads from many places simultaneously, which is the new wrinkle: instead of seeding BFS from one cell, I seed it from <em>every</em> rotten orange at the start, so they all advance in lockstep. This is multi-source BFS, and it's barely more code than the single-source kind.</p>
+<pre><code><span class="k">from</span> collections <span class="k">import</span> deque
+
+<span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">orangesRotting</span>(self, grid: List[List[<span class="f">int</span>]]) <span class="k">-></span> <span class="f">int</span>:
+        ROWS, COLS = <span class="f">len</span>(grid), <span class="f">len</span>(grid[<span class="n">0</span>])
+        directions = [[<span class="n">1</span>,<span class="n">0</span>],[-<span class="n">1</span>,<span class="n">0</span>],[<span class="n">0</span>,<span class="n">1</span>],[<span class="n">0</span>,-<span class="n">1</span>]]
+        q = deque()
+        fresh, time = <span class="n">0</span>, <span class="n">0</span>
+
+        <span class="k">for</span> r <span class="k">in</span> <span class="f">range</span>(ROWS):               <span class="c"># seed the queue with EVERY rotten orange</span>
+            <span class="k">for</span> c <span class="k">in</span> <span class="f">range</span>(COLS):
+                <span class="k">if</span> grid[r][c] == <span class="n">1</span>:
+                    fresh += <span class="n">1</span>
+                <span class="k">elif</span> grid[r][c] == <span class="n">2</span>:
+                    q.append((r, c))
+
+        <span class="k">while</span> q <span class="k">and</span> fresh > <span class="n">0</span>:
+            <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(<span class="f">len</span>(q)):          <span class="c"># freeze this minute's rotten set</span>
+                r, c = q.popleft()
+                <span class="k">for</span> dr, dc <span class="k">in</span> directions:
+                    nr, nc = r + dr, c + dc
+                    <span class="k">if</span> nr &lt; <span class="n">0</span> <span class="k">or</span> nr == ROWS <span class="k">or</span> nc &lt; <span class="n">0</span> <span class="k">or</span> nc == COLS <span class="k">or</span> grid[nr][nc] != <span class="n">1</span>:
+                        <span class="k">continue</span>
+                    grid[nr][nc] = <span class="n">2</span>            <span class="c"># it rots now, which also marks it visited</span>
+                    q.append((nr, nc))
+                    fresh -= <span class="n">1</span>
+            time += <span class="n">1</span>                        <span class="c"># one fully drained level = one minute</span>
+        <span class="k">return</span> time <span class="k">if</span> fresh == <span class="n">0</span> <span class="k">else</span> -<span class="n">1</span></code></pre>
+    <div class="cx"><span>Time O(m·n)</span><span>Space O(m·n)</span></div>
+    <p>This is where a line I'd been writing on autopilot finally earned its keep: <code>for _ in range(len(q))</code>. In islands and flood fill I sometimes wrapped my BFS in that level loop out of habit, and it did nothing, because I only cared about reaching every cell, not about how many steps it took. Here it's the entire point. Grabbing <code>len(q)</code> once freezes exactly the oranges that are rotten at this instant, drains all of them, and only then ticks <code>time</code> forward. One emptied level is one minute. The moment a problem asks "how many steps" or "how long," that loop stops being decoration and becomes the clock.</p>
+
+    <h2><span class="pn">05</span>Shortest path across a grid</h2>
+    <p class="lc">LeetCode 1091 · BFS is shortest path, for free</p>
+    <p>From the top-left of a binary grid to the bottom-right, moving through open cells in any of eight directions (diagonals allowed this time), return the length of the shortest clear path, counted in cells. The reason this is a BFS and not a DFS is the single most useful fact about graphs I picked up all day: BFS explores outward in rings, every cell one step away, then every cell two steps away, and so on. So the very first time it touches the destination, it has arrived by the shortest route possible. No comparing of paths, no backtracking, the structure of the search does the optimising for me.</p>
+<pre><code><span class="k">from</span> collections <span class="k">import</span> deque
+
+<span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">shortestPathBinaryMatrix</span>(self, grid: List[List[<span class="f">int</span>]]) <span class="k">-></span> <span class="f">int</span>:
+        ROWS, COLS = <span class="f">len</span>(grid), <span class="f">len</span>(grid[<span class="n">0</span>])
+        <span class="k">if</span> grid[<span class="n">0</span>][<span class="n">0</span>] == <span class="n">1</span> <span class="k">or</span> grid[ROWS-<span class="n">1</span>][COLS-<span class="n">1</span>] == <span class="n">1</span>:
+            <span class="k">return</span> -<span class="n">1</span>                    <span class="c"># blocked at the start or the finish</span>
+        directions = [[<span class="n">1</span>,<span class="n">0</span>],[-<span class="n">1</span>,<span class="n">0</span>],[<span class="n">0</span>,<span class="n">1</span>],[<span class="n">0</span>,-<span class="n">1</span>],[<span class="n">1</span>,<span class="n">1</span>],[<span class="n">1</span>,-<span class="n">1</span>],[-<span class="n">1</span>,<span class="n">1</span>],[-<span class="n">1</span>,-<span class="n">1</span>]]   <span class="c"># 8: diagonals count</span>
+        q = deque([(<span class="n">0</span>, <span class="n">0</span>)])
+        visited = {(<span class="n">0</span>, <span class="n">0</span>)}
+        length = <span class="n">1</span>                        <span class="c"># a path is counted in cells, so the start is already 1</span>
+        <span class="k">while</span> q:
+            <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(<span class="f">len</span>(q)):
+                r, c = q.popleft()
+                <span class="k">if</span> r == ROWS - <span class="n">1</span> <span class="k">and</span> c == COLS - <span class="n">1</span>:
+                    <span class="k">return</span> length           <span class="c"># first arrival is the shortest</span>
+                <span class="k">for</span> dr, dc <span class="k">in</span> directions:
+                    nr, nc = r + dr, c + dc
+                    <span class="k">if</span> nr &lt; <span class="n">0</span> <span class="k">or</span> nc &lt; <span class="n">0</span> <span class="k">or</span> nr == ROWS <span class="k">or</span> nc == COLS <span class="k">or</span> grid[nr][nc] == <span class="n">1</span> <span class="k">or</span> (nr, nc) <span class="k">in</span> visited:
+                        <span class="k">continue</span>
+                    q.append((nr, nc))
+                    visited.add((nr, nc))     <span class="c"># mark on enqueue, so a cell is never queued twice</span>
+            length += <span class="n">1</span>
+        <span class="k">return</span> -<span class="n">1</span></code></pre>
+    <div class="cx"><span>Time O(n²)</span><span>Space O(n²)</span></div>
+    <p>Two small things I had to get exactly right. The bounds check comes <em>before</em> I ever read <code>grid[nr][nc]</code>, because Python's <code>or</code> stops at the first true clause, so checking the edges first means I never index out of the grid. And I add a cell to <code>visited</code> the instant I queue it, not when I pop it, otherwise the same cell gets added by several neighbours before it's processed and the whole thing balloons. Mark on the way in, always.</p>
+
+    <div class="callout">
+      <div class="t">The pattern, in one sentence</div>
+      <p>A grid is a graph: every cell is a node and its edges run to the neighbours beside it. Walking it is the same <strong>DFS</strong> and <strong>BFS</strong> as a tree, with one addition, because a grid can loop back you <strong>mark visited yourself</strong>, either with a set or by overwriting the cell. From there the variations are small: a DFS that <strong>returns a count</strong>, a BFS <strong>seeded from many sources at once</strong>, and a BFS <strong>counted level by level</strong> when each level is a step or a minute.</p>
+    </div>
+
+    <h2>Why I'm writing this one down</h2>
+    <p>Graphs were the chapter I expected to struggle with, and the honest surprise is how much of it was already in my hands. Day 7 taught me to walk a tree deep or wide; this whole day was that same pair of walks laid over a grid, plus the discipline of writing down where I've been. Naming the three variations out loud is what I most want to keep: a traversal can <em>count</em> as it goes, it can start from <em>many points</em> at once, and when the question is about distance or time, the <code>len(q)</code> level loop turns the search into a clock. I'm also keeping the flood-fill redo visible rather than quietly deleting it, because the gap it exposed, between an accepted solution and one I can rebuild from nothing, is exactly the gap these posts are supposed to close.</p>
+    <p><strong>Next up (Day 10):</strong> Kadane's algorithm, and a return to a plain flat array after all this 2D wandering. The maximum-subarray problem, where the trick is to walk the array once carrying a single running total and decide, at each step, whether the number in front of you is better off joining what you've built or starting fresh.</p>
+  </article>
+
+  <div class="pfoot">
+    <a href="./">← All Data Structures posts</a>
+    <a href="https://github.com/asmitahanchate/neetcode150/tree/main/Graphs" target="_blank" rel="noopener">See the code on GitHub ↗</a>
+  </div>
+
+</div>
+
+<footer>
+  <div class="f-in wrap">
+    <div class="links">
+      <a href="../">Home</a>
+      <a href="mailto:asmita.hanchate0604@gmail.com">Email</a>
+      <a href="https://linkedin.com/in/asmitahanchate" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/asmitahanchate" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <div class="fine">© 2026 Asmita Hanchate · Data Structures, day by day.</div>
+  </div>
+</footer>
+
+<script>
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

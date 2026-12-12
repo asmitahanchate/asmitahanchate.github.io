@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kadane's Algorithm: the running best · Asmita Hanchate</title>
+<meta name="description" content="Day 10 of my Data Structures series. Kadane's algorithm: the maximum-subarray problem in one pass, carrying a single running decision, and my first real taste of dynamic programming. Plus the circular version, which runs Kadane's twice and subtracts." />
+<meta name="author" content="Asmita Hanchate" />
+<meta name="theme-color" content="#fbf7f0" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23bf4f2e'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='62' fill='%23fbf7f0' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Kadane's Algorithm: the running best" />
+<meta property="og:description" content="Day 10 of my Data Structures series: the maximum-subarray problem in one pass, and my first real taste of dynamic programming." />
+<meta property="og:url" content="https://asmitahanchate.github.io/blog/data-structures-10-kadanes.html" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Kadane's Algorithm: the running best" />
+<meta name="twitter:description" content="Day 10 of my Data Structures series: the maximum-subarray problem in one pass, and my first real taste of dynamic programming." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="blog.css" />
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="../" class="name">Asmita Hanchate</a>
+    <div class="links">
+      <a href="../#work">Work</a>
+      <a href="../#projects">Projects</a>
+      <a href="./" class="here">Writing</a>
+      <a href="../resume.pdf" target="_blank">Résumé</a>
+    </div>
+  </div>
+</nav>
+
+<div class="post wrap">
+
+  <header class="posthead">
+    <div class="crumb"><a href="./">Writing</a> &nbsp;/&nbsp; Data Structures</div>
+    <div class="kicker">Data Structures · Day 10</div>
+    <h1>Kadane's Algorithm: <em>the running best</em></h1>
+    <div class="byline">
+      <b>Asmita Hanchate</b><span class="sep">·</span>
+      <span>Dec 11, 2026</span><span class="sep">·</span>
+      <span>7 min read</span><span class="sep">·</span>
+      <span>Dynamic Programming</span>
+    </div>
+  </header>
+
+  <article>
+    <p class="lede">After a week in trees and grids, this one is a flat array again, and it's the quietest, most elegant pattern I've met so far. The maximum-subarray problem asks for the largest sum of any contiguous run of numbers. The brute-force instinct is to try every start and every end, which is O(n²). Kadane's algorithm does it in a single pass with a couple of variables, and the reason it works is the thing I actually want to take away from today: it's my first honest taste of <strong>dynamic programming</strong>, where the answer for the whole array is built out of a tiny question I keep re-asking at each step. Not "what's the best run anywhere," which is too big to hold, but "what's the best run that <em>ends right here,</em>" which I can carry forward one number at a time.</p>
+
+    <h2><span class="pn">01</span>The maximum subarray</h2>
+    <p class="lc">LeetCode 53 · extend the run, or start a new one</p>
+    <p>Keep one number as I walk: <code>currSum</code>, the best sum of a run ending at the current element. At each new number there are only two possibilities worth considering. Either the number joins the run I've been building, or the run so far was dragging me down and I'm better off throwing it away and starting fresh from this number alone. I take whichever is larger. Meanwhile <code>maxSum</code> just remembers the best <code>currSum</code> I've ever seen.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">maxSubArray</span>(self, nums: List[<span class="f">int</span>]) <span class="k">-></span> <span class="f">int</span>:
+        maxSum = <span class="f">float</span>(<span class="s">"-inf"</span>)            <span class="c"># not 0: an all-negative array must still return its largest number</span>
+        currSum = <span class="n">0</span>
+        <span class="k">for</span> num <span class="k">in</span> nums:
+            currSum += num
+            currSum = <span class="f">max</span>(currSum, num)      <span class="c"># extend the run, or restart at num if the run is dead weight</span>
+            maxSum = <span class="f">max</span>(maxSum, currSum)    <span class="c"># best run seen so far</span>
+        <span class="k">return</span> maxSum</code></pre>
+    <div class="cx"><span>Time O(n)</span><span>Space O(1)</span></div>
+    <p>The note I left myself in the file is the one subtlety that actually bites. Most write-ups of Kadane's reset the running sum to <code>0</code> when it drops below zero, which quietly assumes there's always a positive run to find. If every number is negative, that version returns <code>0</code> for an empty subarray, which isn't allowed here. So I do two things differently: I compare <code>currSum</code> against <code>num</code> itself rather than against <code>0</code>, which means "restart" never resets below the current number, and I start <code>maxSum</code> at negative infinity instead of <code>0</code> so an all-negative array correctly returns its single largest element. One pass, two variables, and the edge case handled by construction rather than by a special branch.</p>
+
+    <h2><span class="pn">02</span>When the array wraps around</h2>
+    <p class="lc">LeetCode 918 · run Kadane's twice, then subtract</p>
+    <p>Now the array is circular, so a run is allowed to fall off the end and continue from the front. My first thought was to physically wrap the array, which gets messy fast. The trick that makes it clean is to stop thinking about the wrap at all. A wrap-around run is just "everything <em>except</em> some chunk in the middle." To make that leftover as large as possible, I want to remove the <em>smallest</em> possible middle chunk. So I run Kadane's twice in the same loop: once for the maximum subarray, and once for the minimum subarray. The best wrap-around sum is then simply the total minus that minimum.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">maxSubarraySumCircular</span>(self, nums: List[<span class="f">int</span>]) <span class="k">-></span> <span class="f">int</span>:
+        maxSum, minSum = nums[<span class="n">0</span>], nums[<span class="n">0</span>]
+        currMax, currMin = <span class="n">0</span>, <span class="n">0</span>
+        <span class="k">for</span> num <span class="k">in</span> nums:
+            currMax = <span class="f">max</span>(currMax + num, num)     <span class="c"># Kadane's for the biggest run</span>
+            currMin = <span class="f">min</span>(currMin + num, num)     <span class="c"># and, in the same pass, the smallest</span>
+            maxSum = <span class="f">max</span>(maxSum, currMax)
+            minSum = <span class="f">min</span>(minSum, currMin)
+        <span class="c"># a wrap run is the whole array minus a middle chunk, so make that chunk as small as possible</span>
+        <span class="k">return</span> <span class="f">max</span>(maxSum, <span class="f">sum</span>(nums) - minSum) <span class="k">if</span> maxSum > <span class="n">0</span> <span class="k">else</span> maxSum</code></pre>
+    <div class="cx"><span>Time O(n)</span><span>Space O(1)</span></div>
+    <p>The edge case is the whole reason for that final <code>if</code>. When every number is negative, the minimum subarray is the entire array, so <code>sum(nums) - minSum</code> comes out to <code>0</code>, which would correspond to taking nothing at all, again not allowed. The tell is that <code>maxSum</code> itself ends up zero or negative in exactly that situation, so when <code>maxSum</code> isn't positive I skip the wrap-around idea entirely and return the plain Kadane's answer, the largest single element. What I like about this problem is that it didn't need a new technique at all. It needed me to see that the hard-looking circular case was just the same algorithm pointed in two directions and combined with one subtraction.</p>
+
+    <div class="callout">
+      <div class="t">The pattern, in one sentence</div>
+      <p>Don't hunt for the best run <em>anywhere</em>, which is too big to hold in your hand. Carry the best run <strong>ending right here</strong>, updated in one step as "extend, or restart at this number," and keep the best you've ever seen. That one reframing turns O(n²) into a single O(n) pass, and the circular twist is the very same algorithm run <strong>twice</strong>, max and min, with the wrap found by subtraction.</p>
+    </div>
+
+    <h2>Why I'm writing this one down</h2>
+    <p>Kadane's looks like a clever array trick, and it is, but the part I want to keep is the way of thinking, because it's the doorway into dynamic programming. The whole move is to replace an impossible question ("what is the best subarray of the entire array?") with a small one I can answer at every index ("what is the best subarray ending at this index?"), and to notice that this step's answer is built directly from the last step's. That is the entire spirit of DP: a big problem solved as a chain of nearly-identical small ones, each leaning on the one before it. It also sharpened a distinction I'd been fuzzy on. Day 3's sliding window also walks an array once, but it only works when growing the window can't hurt you; Kadane's exists precisely because negative numbers <em>can</em> hurt you, and the fix is the freedom to abandon the window and begin again. Same single pass, opposite assumption about the data.</p>
+    <p><strong>Next up (Day 11):</strong> dynamic programming proper, where this one running value grows into a whole table of remembered subproblems. The classic first steps are problems like climbing stairs and house robber, where the answer at each position depends on the two or three that came before it, and suddenly a lot of problems that looked like they needed recursion collapse into one clean forward sweep.</p>
+  </article>
+
+  <div class="pfoot">
+    <a href="./">← All Data Structures posts</a>
+    <a href="https://github.com/asmitahanchate/neetcode150/tree/main/Kadane's%20algorithm" target="_blank" rel="noopener">See the code on GitHub ↗</a>
+  </div>
+
+</div>
+
+<footer>
+  <div class="f-in wrap">
+    <div class="links">
+      <a href="../">Home</a>
+      <a href="mailto:asmita.hanchate0604@gmail.com">Email</a>
+      <a href="https://linkedin.com/in/asmitahanchate" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/asmitahanchate" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <div class="fine">© 2026 Asmita Hanchate · Data Structures, day by day.</div>
+  </div>
+</footer>
+
+<script>
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

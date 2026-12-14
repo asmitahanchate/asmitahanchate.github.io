@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Backtracking: one template, every arrangement · Asmita Hanchate</title>
+<meta name="description" content="Day 11 of my Data Structures series. Backtracking as a single five-line template applied to seven problems: subsets, combinations, permutations, combination sum, and letter combinations. Each problem just turns a few dials: when to save, what the choices are, and what to forbid." />
+<meta name="author" content="Asmita Hanchate" />
+<meta name="theme-color" content="#fbf7f0" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23bf4f2e'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='62' fill='%23fbf7f0' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Backtracking: one template, every arrangement" />
+<meta property="og:description" content="Day 11 of my Data Structures series: backtracking is a single five-line template, and each problem just turns a few dials." />
+<meta property="og:url" content="https://asmitahanchate.github.io/blog/data-structures-11-backtracking.html" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Backtracking: one template, every arrangement" />
+<meta name="twitter:description" content="Day 11 of my Data Structures series: backtracking is a single five-line template, and each problem just turns a few dials." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="blog.css" />
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="../" class="name">Asmita Hanchate</a>
+    <div class="links">
+      <a href="../#work">Work</a>
+      <a href="../#projects">Projects</a>
+      <a href="./" class="here">Writing</a>
+      <a href="../resume.pdf" target="_blank">Résumé</a>
+    </div>
+  </div>
+</nav>
+
+<div class="post wrap">
+
+  <header class="posthead">
+    <div class="crumb"><a href="./">Writing</a> &nbsp;/&nbsp; Data Structures</div>
+    <div class="kicker">Data Structures · Day 11</div>
+    <h1>Backtracking: <em>one template, every arrangement</em></h1>
+    <div class="byline">
+      <b>Asmita Hanchate</b><span class="sep">·</span>
+      <span>Dec 13, 2026</span><span class="sep">·</span>
+      <span>10 min read</span><span class="sep">·</span>
+      <span>Backtracking</span>
+    </div>
+  </header>
+
+  <article>
+    <p class="lede">Backtracking has a scary reputation, and I'm writing this one up partly to argue it shouldn't. Every problem here asks for <em>all</em> the valid arrangements of something: every subset, every combination that sums to a target, every ordering. The brute-force picture is a tree of choices that branches at every step, and backtracking is just a disciplined walk of that tree: go down one branch, and before trying the next, <strong>undo</strong> the last choice so the slate is clean. The reason I stopped being scared of it is that all seven problems I did turned out to be the <em>same five-line template</em>. What changes between them isn't the algorithm, it's three small dials: <strong>when do I save a result</strong>, <strong>what are my choices</strong>, and <strong>what do I forbid</strong>. Once I saw the template was fixed, each new problem became a question of which dials to turn.</p>
+
+    <h2><span class="pn">01</span>The template, in its purest form</h2>
+    <p class="lc">LeetCode 78 · subsets</p>
+    <p>Subsets is the template with nothing hidden. I want every possible subset of a list of distinct numbers. The skeleton is: save where I am, then for each possible next number, skip it if it breaks a rule, otherwise choose it, recurse deeper, and undo. Here every path I reach is itself a valid subset, so I save on every single call, with no "am I done yet" check at all. The one rule is that a new number must be bigger than the last one in the path.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">subsets</span>(self, nums: List[<span class="f">int</span>]) <span class="k">-></span> List[List[<span class="f">int</span>]]:
+        result = []
+
+        <span class="k">def</span> <span class="f">backtrack</span>(path):
+            result.append(path[:])          <span class="c"># every path IS a subset, so save on arrival</span>
+            <span class="k">for</span> num <span class="k">in</span> nums:
+                <span class="k">if</span> path <span class="k">and</span> num &lt;= path[-<span class="n">1</span>]:    <span class="c"># only go bigger: forbids reuse AND reordering</span>
+                    <span class="k">continue</span>
+                path.append(num)            <span class="c"># choose</span>
+                backtrack(path)             <span class="c"># go deeper</span>
+                path.pop()                  <span class="c"># undo, so the next choice starts clean</span>
+
+        backtrack([])
+        <span class="k">return</span> result</code></pre>
+    <div class="cx"><span>Time O(n · 2ⁿ)</span><span>Space O(n)</span></div>
+    <p>That single <code>num &lt;= path[-1]</code> check is doing more than it looks. By only ever adding a number larger than the last, it blocks two different mistakes at once: it can't reuse a number, and it can't build the same subset in a different order, because <code>[2,1]</code> can never happen when every step must increase. So each subset is constructed exactly once, in sorted order. And the <code>path.pop()</code> at the end is the heart of the whole technique: one single <code>path</code> list walks the entire tree, growing and shrinking, instead of me copying lists all over the place. Save a snapshot with <code>path[:]</code> when I want to keep one, mutate freely otherwise.</p>
+
+    <h2><span class="pn">02</span>Stopping at a fixed length</h2>
+    <p class="lc">LeetCode 46 and 77 · permutations and combinations</p>
+    <p>The first dial is <em>when to save</em>. Subsets saved at every node. Permutations don't: a half-finished ordering isn't a permutation, so I only save when the path uses every number, and then I return. The other change is the rule. Order matters in a permutation, so the "must increase" constraint from subsets would be flat wrong (it would throw away <code>[2,1]</code>). The only thing I forbid is reusing a number already in the path.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">permute</span>(self, nums: List[<span class="f">int</span>]) <span class="k">-></span> List[List[<span class="f">int</span>]]:
+        result = []
+
+        <span class="k">def</span> <span class="f">backtrack</span>(path):
+            <span class="k">if</span> <span class="f">len</span>(path) == <span class="f">len</span>(nums):     <span class="c"># only a FULL path is a permutation</span>
+                result.append(path[:])
+                <span class="k">return</span>
+            <span class="k">for</span> num <span class="k">in</span> nums:
+                <span class="k">if</span> num <span class="k">in</span> path:              <span class="c"># order matters, so the only rule is: don't reuse</span>
+                    <span class="k">continue</span>
+                path.append(num)
+                backtrack(path)
+                path.pop()
+
+        backtrack([])
+        <span class="k">return</span> result</code></pre>
+    <div class="cx"><span>Time O(n² · n!)</span><span>Space O(n)</span></div>
+    <p><strong>Combinations</strong> (LeetCode 77) sits exactly between these two. I want every length-<code>k</code> selection, so the save condition is <code>len(path) == k</code>, and the rule is the increasing one from subsets. Writing it taught me a small, honest lesson about efficiency: my base case saves the length-<code>k</code> path but doesn't <code>return</code> afterward, so the loop keeps right on building length <code>k+1</code>, <code>k+2</code> and so on, paths that can never be saved. The answer is still correct, just wasteful. A single <code>return</code> after the save prunes all of that dead exploration. It's the kind of thing that passes the tests and still quietly tells you that you didn't fully think it through, which is exactly why I'm noting it.</p>
+
+    <h2><span class="pn">03</span>Pruning a branch that can't win</h2>
+    <p class="lc">LeetCode 39 · combination sum</p>
+    <p>Here numbers <em>can</em> be reused, and I want every combination that adds up to a target. Two dials move. The save happens when <code>sum(path) == target</code>, and I return right after, because every number is positive so adding more could only overshoot. The rule becomes non-decreasing (<code>num &lt; path[-1]</code> is skipped, but with <code>&lt;</code> rather than <code>&lt;=</code> so a number is allowed to repeat). And there's a new kind of line I hadn't needed before: a prune that the algorithm literally cannot run without.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">combinationSum</span>(self, nums: List[<span class="f">int</span>], target: <span class="f">int</span>) <span class="k">-></span> List[List[<span class="f">int</span>]]:
+        result = []
+        nums.sort()
+
+        <span class="k">def</span> <span class="f">backtrack</span>(path):
+            <span class="k">if</span> <span class="f">sum</span>(path) == target:        <span class="c"># exact hit: save and stop</span>
+                result.append(path[:])
+                <span class="k">return</span>
+            <span class="k">if</span> <span class="f">sum</span>(path) > target:         <span class="c"># overshot: dead branch, and with reuse this prune is REQUIRED</span>
+                <span class="k">return</span>
+            <span class="k">for</span> num <span class="k">in</span> nums:
+                <span class="k">if</span> path <span class="k">and</span> num &lt; path[-<span class="n">1</span>]:    <span class="c"># non-decreasing, but &lt; not &lt;= so repeats are allowed</span>
+                    <span class="k">continue</span>
+                path.append(num)
+                backtrack(path)
+                path.pop()
+
+        backtrack([])
+        <span class="k">return</span> result</code></pre>
+    <div class="cx"><span>Time O(n^(t/m))</span><span>Space O(t/m)</span></div>
+    <p>The <code>sum(path) > target</code> return is the one I want to flag. In every earlier problem the base case was about <em>recognising</em> an answer; here it's about <em>survival</em>. Because a number can be reused, nothing stops the path from going <code>[2, 2, 2, 2, ...]</code> forever, and without that line the recursion never bottoms out and Python throws a <code>RecursionError</code>. So this is the problem that taught me pruning isn't always a nice-to-have optimisation. Sometimes the branch that can't win is also the branch that never ends, and cutting it is the only reason the search terminates at all.</p>
+
+    <h2><span class="pn">04</span>When the choices change at every step</h2>
+    <p class="lc">LeetCode 17 · letter combinations of a phone number</p>
+    <p>So far my choices were always "some number from <code>nums</code>." This problem moves the second dial: <em>what are my choices</em>. Each digit on a phone maps to its own little set of letters, and the choices at a given level are only the letters belonging to the current digit. The neat part is that I don't need to track an index, because <code>len(path)</code> already tells me how deep I am, which is exactly which digit I'm on. No ordering rule is needed either, since order genuinely matters here (for <code>"32"</code> I want both <code>"da"</code> and <code>"ad"</code>), and borrowing the subsets "must increase" check would silently delete half the answers.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">letterCombinations</span>(self, digits: <span class="f">str</span>) <span class="k">-></span> List[<span class="f">str</span>]:
+        <span class="k">if</span> <span class="k">not</span> digits:
+            <span class="k">return</span> []
+        digit_to_letters = {<span class="s">"2"</span>: <span class="s">"abc"</span>, <span class="s">"3"</span>: <span class="s">"def"</span>, <span class="s">"4"</span>: <span class="s">"ghi"</span>, <span class="s">"5"</span>: <span class="s">"jkl"</span>,
+                            <span class="s">"6"</span>: <span class="s">"mno"</span>, <span class="s">"7"</span>: <span class="s">"pqrs"</span>, <span class="s">"8"</span>: <span class="s">"tuv"</span>, <span class="s">"9"</span>: <span class="s">"wxyz"</span>}
+        result = []
+
+        <span class="k">def</span> <span class="f">backtrack</span>(path):
+            <span class="k">if</span> <span class="f">len</span>(path) == <span class="f">len</span>(digits):    <span class="c"># one letter chosen per digit: done</span>
+                result.append(<span class="s">""</span>.join(path))
+                <span class="k">return</span>
+            <span class="k">for</span> letter <span class="k">in</span> digit_to_letters[digits[<span class="f">len</span>(path)]]:   <span class="c"># choices come from THIS digit</span>
+                path.append(letter)
+                backtrack(path)
+                path.pop()
+
+        backtrack([])
+        <span class="k">return</span> result</code></pre>
+    <div class="cx"><span>Time O(n · 4ⁿ)</span><span>Space O(n)</span></div>
+    <p>This was the one that made the template feel truly general to me. The choices don't have to be a fixed pool I filter down; they can be a different set at every level, computed from where I am. Using <code>len(path)</code> as a free index into <code>digits</code> is a small trick, but it drove home that the path isn't just the answer I'm assembling, it's also my position in the tree, and I can read my depth straight off it whenever I need to.</p>
+
+    <h2><span class="pn">05</span>Dealing with duplicates</h2>
+    <p class="lc">LeetCode 90 and 47 · subsets II and permutations II</p>
+    <p>The last dial is the trickiest: what happens when the input itself has repeats. In Subsets II, <code>[1,2,2]</code> should give each distinct subset once, not one per copy of the <code>2</code>. Two changes handle it, and they're the same two tools in both duplicate problems. First, loop over <code>set(nums)</code> so each distinct <em>value</em> starts a branch only once at a given level. Second, cap how many times a value can appear with <code>path.count(num) == nums.count(num)</code>, so I never use more copies than actually exist.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">subsetsWithDup</span>(self, nums: List[<span class="f">int</span>]) <span class="k">-></span> List[List[<span class="f">int</span>]]:
+        result = []
+
+        <span class="k">def</span> <span class="f">backtrack</span>(path):
+            result.append(path[:])
+            <span class="k">for</span> num <span class="k">in</span> <span class="f">set</span>(nums):            <span class="c"># each distinct VALUE branches once per level</span>
+                <span class="k">if</span> path <span class="k">and</span> num > path[-<span class="n">1</span>]:     <span class="c"># keep one fixed order so a subset isn't rebuilt</span>
+                    <span class="k">continue</span>
+                <span class="k">if</span> path.count(num) == nums.count(num):   <span class="c"># don't use more copies than exist</span>
+                    <span class="k">continue</span>
+                path.append(num)
+                backtrack(path)
+                path.pop()
+
+        backtrack([])
+        <span class="k">return</span> result</code></pre>
+    <div class="cx"><span>Time O(n² · 2ⁿ)</span><span>Space O(n)</span></div>
+    <p><strong>Permutations II</strong> (LeetCode 47) is the proof that this is a reusable pair of ideas and not a one-off. It's just the permutations template with those same two lines swapped in: loop over <code>set(nums)</code>, and skip a value once <code>path.count(num)</code> reaches <code>nums.count(num)</code>. The ordinary permutations rule, <code>if num in path</code>, would be wrong the moment there are duplicates, because it would refuse the second <code>1</code> in <code>[1,1,2]</code> and lose half the valid orderings. Seeing the duplicate-handling drop cleanly onto both subsets and permutations is what convinced me these really are dials on one machine, not five unrelated tricks I happened to memorise. (I wrote slower include-or-exclude versions of several of these too, and kept them around commented out, but the template versions are the ones I actually understand now.)</p>
+
+    <div class="callout">
+      <div class="t">The pattern, in one sentence</div>
+      <p>Backtracking is one five-line move: <strong>save, loop the choices, skip the bad ones, choose, recurse, undo.</strong> Every problem is that same skeleton with three dials set differently: <strong>when you save</strong> (every node for subsets, a full-length path for permutations, an exact sum for combination sum), <strong>what your choices are</strong> (a fixed pool, or a fresh set per level), and <strong>what you forbid</strong> (reuse, reordering, or using more copies than exist). The <code>undo</code> is the engine: one list walks the whole tree.</p>
+    </div>
+
+    <h2>Why I'm writing this one down</h2>
+    <p>I came into backtracking expecting five separate algorithms to memorise, and I'm leaving with one. That reframing is the whole prize, because now a new problem in this family isn't "do I remember the trick," it's a short checklist: when is a path an answer, what can I choose next, and what makes a choice illegal. Writing all seven out next to each other is what forced the pattern into focus, especially the moments where a dial had to move, like permutations dropping the ordering rule, or combination sum needing a prune just to survive. And this connects straight back to Day 7: backtracking is really depth-first search over a tree I'm generating as I go, with the <code>pop()</code> standing in for climbing back up to a parent. The scary topic turned out to be the trees topic wearing a different hat.</p>
+    <p><strong>Next up (Day 12):</strong> the natural sequel to all this branching is learning when I <em>don't</em> have to explore the whole tree. Backtracking re-derives everything from scratch; dynamic programming notices when two branches are solving the identical subproblem and remembers the answer instead of recomputing it. That one idea, memoisation, is the bridge from today's exhaustive search to something far faster.</p>
+  </article>
+
+  <div class="pfoot">
+    <a href="./">← All Data Structures posts</a>
+    <a href="https://github.com/asmitahanchate/neetcode150/tree/main/Backtracking" target="_blank" rel="noopener">See the code on GitHub ↗</a>
+  </div>
+
+</div>
+
+<footer>
+  <div class="f-in wrap">
+    <div class="links">
+      <a href="../">Home</a>
+      <a href="mailto:asmita.hanchate0604@gmail.com">Email</a>
+      <a href="https://linkedin.com/in/asmitahanchate" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/asmitahanchate" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <div class="fine">© 2026 Asmita Hanchate · Data Structures, day by day.</div>
+  </div>
+</footer>
+
+<script>
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Heaps: keep only what's still in play · Asmita Hanchate</title>
+<meta name="description" content="Day 12 of my Data Structures series. The heap as the structure that answers one question instantly: what's the smallest or largest thing right now? Kth Largest in a Stream, Meeting Rooms, and Meeting Rooms II, and the move they share: keep only what's still in play, and read the answer off the top." />
+<meta name="author" content="Asmita Hanchate" />
+<meta name="theme-color" content="#fbf7f0" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23bf4f2e'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='62' fill='%23fbf7f0' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Heaps: keep only what's still in play" />
+<meta property="og:description" content="Day 12 of my Data Structures series: a heap answers one question instantly, and the real skill is choosing what to keep in it." />
+<meta property="og:url" content="https://asmitahanchate.github.io/blog/data-structures-12-heaps.html" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Heaps: keep only what's still in play" />
+<meta name="twitter:description" content="Day 12 of my Data Structures series: a heap answers one question instantly, and the real skill is choosing what to keep in it." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="blog.css" />
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="../" class="name">Asmita Hanchate</a>
+    <div class="links">
+      <a href="../#work">Work</a>
+      <a href="../#projects">Projects</a>
+      <a href="./" class="here">Writing</a>
+      <a href="../resume.pdf" target="_blank">Résumé</a>
+    </div>
+  </div>
+</nav>
+
+<div class="post wrap">
+
+  <header class="posthead">
+    <div class="crumb"><a href="./">Writing</a> &nbsp;/&nbsp; Data Structures</div>
+    <div class="kicker">Data Structures · Day 12</div>
+    <h1>Heaps: <em>keep only what's still in play</em></h1>
+    <div class="byline">
+      <b>Asmita Hanchate</b><span class="sep">·</span>
+      <span>Dec 14, 2026</span><span class="sep">·</span>
+      <span>7 min read</span><span class="sep">·</span>
+      <span>Heaps</span>
+    </div>
+  </header>
+
+  <article>
+    <p class="lede">I kept saying dynamic programming was next, and it still is, somewhere on the list. But the problems I actually sat down and solved this week were heap problems, so this is a heap day instead. That turned out to be a happy accident, because a heap is one of those structures that sounds fancy and is really built around a single modest promise: it answers one question instantly, over and over, as the data underneath it keeps changing. The question is always some version of <em>what's the smallest thing in here right now</em>, and a min heap keeps that smallest thing sitting at index <code>0</code> no matter what you push or pop. What made these three problems click together for me wasn't the heap mechanics, it was noticing that in every one of them I was never trying to hold <em>all</em> the data. I was keeping only the part still in play, and letting the top of the heap be the answer.</p>
+
+    <h2><span class="pn">01</span>The one question a heap answers fast</h2>
+    <p class="lc">LeetCode 703 · kth largest element in a stream</p>
+    <p>This is the problem that taught me what a heap is actually for. Numbers arrive one at a time, forever, and after each one I have to report the <code>k</code>th largest seen so far. The naive picture is to keep every number and sort on each call, which is a lot of sorting for one answer. The heap version keeps a much smaller promise: hold only the <code>k</code> largest numbers I've ever seen, in a <em>min</em> heap. That sounds backwards until you see it, so here it is: in a min heap of the top <code>k</code> numbers, the smallest of those <code>k</code> is on top, and the smallest of the top <code>k</code> is exactly the <code>k</code>th largest overall. The answer is always one peek away.</p>
+<pre><code><span class="k">class</span> <span class="f">KthLargest</span>:
+    <span class="k">def</span> <span class="f">__init__</span>(self, k: <span class="f">int</span>, nums: List[<span class="f">int</span>]):
+        self.k = k
+        self.nums = nums
+        heapq.<span class="f">heapify</span>(self.nums)          <span class="c"># min heap, built in place (returns None)</span>
+        <span class="k">while</span> <span class="f">len</span>(self.nums) > k:         <span class="c"># keep only the k largest...</span>
+            heapq.<span class="f">heappop</span>(self.nums)      <span class="c"># ...by dropping the smallest</span>
+
+    <span class="k">def</span> <span class="f">add</span>(self, val: <span class="f">int</span>) <span class="k">-></span> <span class="f">int</span>:
+        heapq.<span class="f">heappush</span>(self.nums, val)
+        <span class="k">if</span> <span class="f">len</span>(self.nums) > self.k:
+            heapq.<span class="f">heappop</span>(self.nums)      <span class="c"># one too many now, so drop the smallest</span>
+        <span class="k">return</span> self.nums[<span class="n">0</span>]              <span class="c"># smallest of the top k = the kth largest</span></code></pre>
+    <div class="cx"><span>Build O(n log n)</span><span>add O(log k)</span><span>Space O(k)</span></div>
+    <p>I want to be honest about how many small things I got wrong on the first attempt here, because every one of them taught me something about Python's <code>heapq</code>. I wrote <code>self.nums = heapq.heapify(self.nums)</code>, which wipes the list out, because <code>heapify</code> rearranges in place and returns <code>None</code>. I also first wrote it as <code>self.nums.heapify()</code>, as if it were a list method, when it's a function you call on the list: <code>heapq.heapify(self.nums)</code>. I forgot to actually <code>return</code> the answer from <code>add</code>. And I briefly reached for a <em>max</em> heap, thinking "largest" means max, before realising that would force <code>k - 1</code> pops on every single <code>add</code> just to reach the <code>k</code>th element, where the min heap hands it to me for free. That last one is the real lesson: the shape of the heap should match the question, and here the question is answered by the <em>smallest</em> of a small set, so a min heap is the right tool even though the word in the title is "largest."</p>
+
+    <h2><span class="pn">02</span>The warm-up that doesn't need a heap yet</h2>
+    <p class="lc">LeetCode 252 · meeting rooms</p>
+    <p>Before the heap earns its keep, a gentler one, and the first of what I filed under <a href="https://github.com/asmitahanchate/neetcode150/tree/main/Intervals" target="_blank" rel="noopener" style="color:var(--accentink);border-bottom:1.5px solid var(--accent)">intervals</a>. Given a list of meetings with a start and an end, can one person attend all of them, or do any two overlap? The move that unlocks it is sorting by start time. Once the meetings are in start order, any clash has to be between <em>neighbours</em>: if a meeting ends after the very next one starts, they overlap and the answer is no. I don't have to compare every pair, just each meeting against the one before it. A meeting that ends exactly when the next begins is fine, which is why the check is a strict <code>&gt;</code>.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">canAttendMeetings</span>(self, intervals: List[Interval]) <span class="k">-></span> <span class="f">bool</span>:
+        intervals.<span class="f">sort</span>(key=<span class="k">lambda</span> i: i.start)   <span class="c"># earliest start first</span>
+        <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, <span class="f">len</span>(intervals)):
+            i1 = intervals[i-<span class="n">1</span>]
+            i2 = intervals[i]
+            <span class="k">if</span> i1.end > i2.start:          <span class="c"># previous ends after the next one starts</span>
+                <span class="k">return</span> <span class="k">False</span>              <span class="c"># one person can't be in two places</span>
+        <span class="k">return</span> <span class="k">True</span></code></pre>
+    <div class="cx"><span>Time O(n log n)</span><span>Space O(1) extra</span></div>
+    <p>I'm including this one even though there's no heap in it, because it's the setup for the next problem, and because it's a clean example of the real recurring idea in interval problems: sort first, and the structure you need falls out of the order. On its own this is a sorting problem. But the question hiding just behind it, <em>how many</em> rooms would you need if one person wasn't enough, is where sorting alone stops being enough and the heap walks in.</p>
+
+    <h2><span class="pn">03</span>Where the heap earns its place</h2>
+    <p class="lc">LeetCode 253 · meeting rooms II</p>
+    <p>Same meetings, harder question: what's the fewest rooms that can hold all of them at once? I built this straight off the previous problem, same sort by start time, but with the comparison changed. Instead of checking each meeting against the one <em>before</em> it, I check it against the room that frees up <em>earliest</em>. That "earliest to free up" is precisely a min heap job: I keep a heap of the end times of the rooms currently in use. For each new meeting, if the earliest-ending room is already free by the time this meeting starts, I pop it and reuse that room; either way I push this meeting's end time. The heap only ever holds rooms that are genuinely busy, so its length at the end is the most rooms I ever needed at the same time.</p>
+<pre><code><span class="k">class</span> <span class="f">Solution</span>:
+    <span class="k">def</span> <span class="f">minMeetingRooms</span>(self, intervals: List[Interval]) <span class="k">-></span> <span class="f">int</span>:
+        intervals.<span class="f">sort</span>(key=<span class="k">lambda</span> i: i.start)       <span class="c"># same sort as Meeting Rooms I</span>
+        rooms = []                                 <span class="c"># min heap of end times, one per busy room</span>
+
+        <span class="k">for</span> meeting <span class="k">in</span> intervals:
+            <span class="k">if</span> rooms <span class="k">and</span> rooms[<span class="n">0</span>] &lt;= meeting.start:   <span class="c"># earliest room is free by now</span>
+                heapq.<span class="f">heappop</span>(rooms)                   <span class="c"># reuse it</span>
+            heapq.<span class="f">heappush</span>(rooms, meeting.end)         <span class="c"># this meeting takes a room</span>
+
+        <span class="k">return</span> <span class="f">len</span>(rooms)                            <span class="c"># rooms still held = the most ever needed at once</span></code></pre>
+    <div class="cx"><span>Time O(n log n)</span><span>Space O(n)</span></div>
+    <p>I left a note to myself in the actual code, a half-formed question: "what if you have the meeting rooms logic but instead of when it overlaps, you increment a count?" That was my first instinct, and chasing down why it's wrong is the whole point of the problem. Counting every overlap with the previous meeting double-counts rooms that have already been handed back. Take <code>[1,5]</code>, <code>[2,6]</code>, <code>[5,8]</code>: the naive counter sees two overlaps in a row and says three rooms, but <code>[1,5]</code> hands its room back at time <code>5</code>, exactly when <code>[5,8]</code> wants one, so the real answer is two. The heap is what makes "hands its room back" something the code can actually see, because the end time that just became free is sitting right there on top, ready to be reused. That's the same move as the first problem wearing different clothes: don't track everything, track only what's still in play, and keep the piece that matters most on top.</p>
+
+    <div class="callout">
+      <div class="t">The pattern, in one sentence</div>
+      <p>A heap is a structure whose only promise is a fast answer to one question, <strong>what's the smallest (or largest) thing right now</strong>: O(1) to peek it, O(log n) to push or pop. The real skill isn't the heap, it's deciding <strong>what to keep in it</strong>. Keep the <code>k</code> largest numbers and the top is the <code>k</code>th largest; keep the busy rooms' end times and the top is the one about to free up. Hold only what's still in play, and the answer is always sitting on top.</p>
+    </div>
+
+    <h2>Why I'm writing this one down</h2>
+    <p>Heaps scared me a little on paper, the way backtracking did, and the cure was the same: once I'd written these three out next to each other, the structure stopped being the hard part. In all three the heap is just a helper, and the actual thinking is a single decision I had to make each time, which is what deserves to live in the heap. That's the question I'll carry into the next heap problem I don't recognise: not "how does a heap work," but "what's the small set still in play here, and which end of it do I need." The meeting-rooms pair also nudged me toward intervals as their own topic, where sorting by start time keeps showing up as the first move, so I suspect there's more of that coming.</p>
+    <p><strong>Next up (Day 13):</strong> dynamic programming, the one I keep promising and keep bumping. It's the real sequel to the backtracking day: when two branches of an exhaustive search turn out to be solving the identical subproblem, memoisation writes the answer down once instead of re-deriving it every time. That single idea is the bridge from brute-force search to something a lot faster, and I'd like to stop teasing it and actually do it.</p>
+  </article>
+
+  <div class="pfoot">
+    <a href="./">← All Data Structures posts</a>
+    <a href="https://github.com/asmitahanchate/neetcode150/tree/main/Heap" target="_blank" rel="noopener">See the code on GitHub ↗</a>
+  </div>
+
+</div>
+
+<footer>
+  <div class="f-in wrap">
+    <div class="links">
+      <a href="../">Home</a>
+      <a href="mailto:asmita.hanchate0604@gmail.com">Email</a>
+      <a href="https://linkedin.com/in/asmitahanchate" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/asmitahanchate" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <div class="fine">© 2026 Asmita Hanchate · Data Structures, day by day.</div>
+  </div>
+</footer>
+
+<script>
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

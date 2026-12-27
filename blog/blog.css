@@ -102,7 +102,7 @@ nav .links a:hover,nav .links a.here{color:var(--accent)}
 @media(max-width:560px){.entry{grid-template-columns:1fr;gap:6px}.entry .day{display:flex;align-items:baseline;gap:10px}.entry .day .n{font-size:22px}}
 
 /* ===== Article ===== */
-.post{max-width:var(--readw);margin:0 auto}
+.post{max-width:var(--maxw);margin:0 auto}
 .posthead{padding-top:70px;padding-bottom:12px}
 .posthead .crumb{font-size:13px;color:var(--faint);margin-bottom:22px}
 .posthead .crumb a{color:var(--accent)}

@@ -37,8 +37,28 @@
   <div class="dek">I write to understand. Two notebooks kept in parallel: the AI concepts I rebuild from scratch to really learn them, and the data-structure patterns underneath the problems I solve. Less "here's the solution," more "here's the shape that shows up again and again."</div>
 </header>
 
+<div class="hubtools">
+  <div class="wrap">
+    <div class="searchbox">
+      <svg class="sicon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+      <input id="q" type="search" placeholder="Filter posts by title, tag, or topic…" autocomplete="off" aria-label="Filter posts" />
+    </div>
+    <nav class="jumpnav" id="jumpnav" aria-label="Jump to topic">
+      <a href="#series-ai">AI Concepts</a>
+      <a href="#g-arrays">Arrays &amp; Hashing</a>
+      <a href="#g-linked">Linked Lists</a>
+      <a href="#g-search">Searching</a>
+      <a href="#g-trees">Trees &amp; Graphs</a>
+      <a href="#g-heaps">Heaps &amp; Intervals</a>
+      <a href="#g-dp">Recursion &amp; DP</a>
+    </nav>
+  </div>
+</div>
+
 <main class="wrap">
-  <section class="series">
+  <p class="noresults" id="noresults" hidden>No posts match that search.<button type="button" id="qclear">Clear</button></p>
+
+  <section class="series" id="series-ai">
     <div class="series-label"><span class="no">Series</span><h2>AI Concepts</h2><span class="ln"></span></div>
     <p class="intro">Rebuilding each layer of a production RAG system in Python, measuring it with a real eval set, then tying every result back to the applied-AI work I do day to day. Learn the concept, build it small, measure it, then ask how it scales.</p>
 
@@ -61,124 +81,148 @@
     </div>
   </section>
 
-  <section class="series">
+  <section class="series" id="series-ds">
     <div class="series-label"><span class="no">Series</span><h2>Data Structures</h2><span class="ln"></span></div>
-    <p class="intro">A daily run through <a href="https://github.com/asmitahanchate/neetcode150" target="_blank" rel="noopener" style="color:var(--accentink);border-bottom:1.5px solid var(--accent)">NeetCode 150</a>. Each day, I take what I actually learned and write down the pattern behind it, so the next unfamiliar problem feels familiar.</p>
+    <p class="intro">A daily run through <a href="https://github.com/asmitahanchate/neetcode150" target="_blank" rel="noopener" style="color:var(--accentink);border-bottom:1.5px solid var(--accent)">NeetCode 150</a>, grouped by the pattern underneath. Each day, I take what I actually learned and write down the shape behind it, so the next unfamiliar problem feels familiar.</p>
 
-    <a class="entry reveal" href="data-structures-01-arrays-and-hashing.html">
-      <div class="day"><div class="d">Day</div><div class="n">01</div></div>
-      <div>
-        <h3>Arrays &amp; Hashing: making brute force disappear</h3>
-        <p>Four problems (Contains Duplicate, Valid Anagram, Group Anagrams, Two Sum) and the one move they share: stop re-checking the array, start remembering what you've already seen. How a hash table turns O(n²) into O(n).</p>
-        <div class="tags"><span>Hash Set</span><span>Hash Map</span><span>Python</span><span class="meta">· 6 min read · Nov 17, 2026</span></div>
-      </div>
-    </a>
+    <div class="group" id="g-arrays">
+      <div class="group-head"><h4>Arrays, Strings &amp; Hashing</h4><span class="gcount"></span></div>
 
-    <a class="entry reveal" href="data-structures-02-two-pointers.html">
-      <div class="day"><div class="d">Day</div><div class="n">02</div></div>
-      <div>
-        <h3>Two Pointers: a reason to move</h3>
-        <p>Valid Palindrome, Two Sum II, Container With Most Water. Two indices converging from the ends of an array, and the one skill that makes the whole pattern work: proving which pointer to move so you never step over the answer.</p>
-        <div class="tags"><span>Two Pointers</span><span>Sorted Input</span><span>Python</span><span class="meta">· 6 min read · Nov 18, 2026</span></div>
-      </div>
-    </a>
+      <a class="entry reveal" href="data-structures-01-arrays-and-hashing.html">
+        <div class="day"><div class="d">Day</div><div class="n">01</div></div>
+        <div>
+          <h3>Arrays &amp; Hashing: making brute force disappear</h3>
+          <p>Four problems (Contains Duplicate, Valid Anagram, Group Anagrams, Two Sum) and the one move they share: stop re-checking the array, start remembering what you've already seen. How a hash table turns O(n²) into O(n).</p>
+          <div class="tags"><span>Hash Set</span><span>Hash Map</span><span>Python</span><span class="meta">· 6 min read · Nov 17, 2026</span></div>
+        </div>
+      </a>
 
-    <a class="entry reveal" href="data-structures-03-sliding-window.html">
-      <div class="day"><div class="d">Day</div><div class="n">03</div></div>
-      <div>
-        <h3>The Sliding Window: one pass, no re-reading</h3>
-        <p>Two pointers moving the same direction, and the window between them that carries the answer. Fixed and variable windows through four problems, plus an honest look at the one that still times out and the fix I owe it.</p>
-        <div class="tags"><span>Sliding Window</span><span>Running Sum</span><span>Python</span><span class="meta">· 7 min read · Nov 19, 2026</span></div>
-      </div>
-    </a>
+      <a class="entry reveal" href="data-structures-02-two-pointers.html">
+        <div class="day"><div class="d">Day</div><div class="n">02</div></div>
+        <div>
+          <h3>Two Pointers: a reason to move</h3>
+          <p>Valid Palindrome, Two Sum II, Container With Most Water. Two indices converging from the ends of an array, and the one skill that makes the whole pattern work: proving which pointer to move so you never step over the answer.</p>
+          <div class="tags"><span>Two Pointers</span><span>Sorted Input</span><span>Python</span><span class="meta">· 6 min read · Nov 18, 2026</span></div>
+        </div>
+      </a>
 
-    <a class="entry reveal" href="data-structures-04-prefix-sums.html">
-      <div class="day"><div class="d">Day</div><div class="n">04</div></div>
-      <div>
-        <h3>Prefix Sums: compute once, answer instantly</h3>
-        <p>Range Sum Query, Find Pivot Index, Product of Array Except Self, Subarray Sum Equals K. Walk the array once, write down every running total, and any range becomes a single subtraction. The last one folds all the way back to Day 1's Two Sum.</p>
-        <div class="tags"><span>Prefix Sums</span><span>Hash Map</span><span>Python</span><span class="meta">· 7 min read · Nov 21, 2026</span></div>
-      </div>
-    </a>
+      <a class="entry reveal" href="data-structures-03-sliding-window.html">
+        <div class="day"><div class="d">Day</div><div class="n">03</div></div>
+        <div>
+          <h3>The Sliding Window: one pass, no re-reading</h3>
+          <p>Two pointers moving the same direction, and the window between them that carries the answer. Fixed and variable windows through four problems, plus an honest look at the one that still times out and the fix I owe it.</p>
+          <div class="tags"><span>Sliding Window</span><span>Running Sum</span><span>Python</span><span class="meta">· 7 min read · Nov 19, 2026</span></div>
+        </div>
+      </a>
 
-    <a class="entry reveal" href="data-structures-05-linked-lists.html">
-      <div class="day"><div class="d">Day</div><div class="n">05</div></div>
-      <div>
-        <h3>Linked Lists: a handful of moves that keep combining</h3>
-        <p>No index, no length, just a pointer to the next node. Reverse a list, merge two sorted ones, run a fast and slow pointer, then watch those few moves snap together to solve Reorder List, Twin Sum, and Find the Duplicate Number.</p>
-        <div class="tags"><span>Linked List</span><span>Fast &amp; Slow</span><span>Python</span><span class="meta">· 9 min read · Nov 23, 2026</span></div>
-      </div>
-    </a>
+      <a class="entry reveal" href="data-structures-04-prefix-sums.html">
+        <div class="day"><div class="d">Day</div><div class="n">04</div></div>
+        <div>
+          <h3>Prefix Sums: compute once, answer instantly</h3>
+          <p>Range Sum Query, Find Pivot Index, Product of Array Except Self, Subarray Sum Equals K. Walk the array once, write down every running total, and any range becomes a single subtraction. The last one folds all the way back to Day 1's Two Sum.</p>
+          <div class="tags"><span>Prefix Sums</span><span>Hash Map</span><span>Python</span><span class="meta">· 7 min read · Nov 21, 2026</span></div>
+        </div>
+      </a>
+    </div>
 
-    <a class="entry reveal" href="data-structures-06-binary-search.html">
-      <div class="day"><div class="d">Day</div><div class="n">06</div></div>
-      <div>
-        <h3>Binary Search: the real skill is which half you throw away</h3>
-        <p>Past find-the-target: binary search as a boundary finder (first and last position), pointed at structure instead of a value (minimum in a rotated array), and the rotated-array search where one half is always sorted. The hard part is proving which half can't hold the answer.</p>
-        <div class="tags"><span>Binary Search</span><span>Rotated Array</span><span>Python</span><span class="meta">· 8 min read · Nov 24, 2026</span></div>
-      </div>
-    </a>
+    <div class="group" id="g-linked">
+      <div class="group-head"><h4>Linked Lists</h4><span class="gcount"></span></div>
 
-    <a class="entry reveal" href="data-structures-07-trees.html">
-      <div class="day"><div class="d">Day</div><div class="n">07</div></div>
-      <div>
-        <h3>Trees: walking down, and walking across</h3>
-        <p>When the data finally branches, recursion comes free. The two ways to walk a tree: DFS down (inorder, kth smallest, insert and delete in a BST, balanced tree) and BFS across (level order, right side view). Seven problems, two directions.</p>
-        <div class="tags"><span>Binary Tree</span><span>DFS &amp; BFS</span><span>Python</span><span class="meta">· 9 min read · Dec 1, 2026</span></div>
-      </div>
-    </a>
+      <a class="entry reveal" href="data-structures-05-linked-lists.html">
+        <div class="day"><div class="d">Day</div><div class="n">05</div></div>
+        <div>
+          <h3>Linked Lists: a handful of moves that keep combining</h3>
+          <p>No index, no length, just a pointer to the next node. Reverse a list, merge two sorted ones, run a fast and slow pointer, then watch those few moves snap together to solve Reorder List, Twin Sum, and Find the Duplicate Number.</p>
+          <div class="tags"><span>Linked List</span><span>Fast &amp; Slow</span><span>Python</span><span class="meta">· 9 min read · Nov 23, 2026</span></div>
+        </div>
+      </a>
+    </div>
 
-    <a class="entry reveal" href="data-structures-08-binary-search-hidden.html">
-      <div class="day"><div class="d">Day</div><div class="n">08</div></div>
-      <div>
-        <h3>Binary Search: when the sorted thing is hiding</h3>
-        <p>No sorted array in sight, so you have to notice one hiding. A peak with no target, a 2D matrix read as one long row, Koko eating bananas (binary search the answer itself), and a time-based store. Binary search only ever needed something monotonic.</p>
-        <div class="tags"><span>Binary Search</span><span>On the Answer</span><span>Python</span><span class="meta">· 9 min read · Dec 6, 2026</span></div>
-      </div>
-    </a>
+    <div class="group" id="g-search">
+      <div class="group-head"><h4>Searching</h4><span class="gcount"></span></div>
 
-    <a class="entry reveal" href="data-structures-09-graphs.html">
-      <div class="day"><div class="d">Day</div><div class="n">09</div></div>
-      <div>
-        <h3>Graphs: the grid is a graph</h3>
-        <p>The gentlest on-ramp to graphs is a grid. Counting islands, flood fill, the biggest island, rotting oranges spreading minute by minute, and a shortest path. A grid is just a graph in disguise, and the DFS and BFS from the trees day are already most of the toolkit, plus one new chore: marking where you've been.</p>
-        <div class="tags"><span>Graphs</span><span>BFS &amp; DFS</span><span>Python</span><span class="meta">· 9 min read · Dec 9, 2026</span></div>
-      </div>
-    </a>
+      <a class="entry reveal" href="data-structures-06-binary-search.html">
+        <div class="day"><div class="d">Day</div><div class="n">06</div></div>
+        <div>
+          <h3>Binary Search: the real skill is which half you throw away</h3>
+          <p>Past find-the-target: binary search as a boundary finder (first and last position), pointed at structure instead of a value (minimum in a rotated array), and the rotated-array search where one half is always sorted. The hard part is proving which half can't hold the answer.</p>
+          <div class="tags"><span>Binary Search</span><span>Rotated Array</span><span>Python</span><span class="meta">· 8 min read · Nov 24, 2026</span></div>
+        </div>
+      </a>
 
-    <a class="entry reveal" href="data-structures-10-kadanes.html">
-      <div class="day"><div class="d">Day</div><div class="n">10</div></div>
-      <div>
-        <h3>Kadane's Algorithm: the running best</h3>
-        <p>Back to a flat array, and my first real taste of dynamic programming. The maximum-subarray problem in one pass: at each number, decide whether to extend the run you're on or start fresh, and keep the best total you've ever seen. Then the circular version, which is just Kadane's run twice and subtracted.</p>
-        <div class="tags"><span>Kadane's</span><span>Dynamic Programming</span><span>Python</span><span class="meta">· 7 min read · Dec 11, 2026</span></div>
-      </div>
-    </a>
+      <a class="entry reveal" href="data-structures-08-binary-search-hidden.html">
+        <div class="day"><div class="d">Day</div><div class="n">08</div></div>
+        <div>
+          <h3>Binary Search: when the sorted thing is hiding</h3>
+          <p>No sorted array in sight, so you have to notice one hiding. A peak with no target, a 2D matrix read as one long row, Koko eating bananas (binary search the answer itself), and a time-based store. Binary search only ever needed something monotonic.</p>
+          <div class="tags"><span>Binary Search</span><span>On the Answer</span><span>Python</span><span class="meta">· 9 min read · Dec 6, 2026</span></div>
+        </div>
+      </a>
+    </div>
 
-    <a class="entry reveal" href="data-structures-11-backtracking.html">
-      <div class="day"><div class="d">Day</div><div class="n">11</div></div>
-      <div>
-        <h3>Backtracking: one template, every arrangement</h3>
-        <p>Seven problems (subsets, combinations, permutations, combination sum, letter combinations) that all turned out to be the same five-line template. Save, loop the choices, skip the bad ones, choose, recurse, undo. Each problem just turns three dials: when to save, what the choices are, and what to forbid.</p>
-        <div class="tags"><span>Backtracking</span><span>Recursion</span><span>Python</span><span class="meta">· 10 min read · Dec 13, 2026</span></div>
-      </div>
-    </a>
+    <div class="group" id="g-trees">
+      <div class="group-head"><h4>Trees &amp; Graphs</h4><span class="gcount"></span></div>
 
-    <a class="entry reveal" href="data-structures-12-heaps.html">
-      <div class="day"><div class="d">Day</div><div class="n">12</div></div>
-      <div>
-        <h3>Heaps: keep only what's still in play</h3>
-        <p>Three problems (Kth Largest in a Stream, Meeting Rooms, Meeting Rooms II) and the structure that answers one question instantly: what's the smallest thing in here right now? The trick each time is choosing what to keep in the heap, the k largest numbers or the rooms still busy, so the answer is always sitting on top.</p>
-        <div class="tags"><span>Heap</span><span>Priority Queue</span><span>Python</span><span class="meta">· 7 min read · Dec 14, 2026</span></div>
-      </div>
-    </a>
+      <a class="entry reveal" href="data-structures-07-trees.html">
+        <div class="day"><div class="d">Day</div><div class="n">07</div></div>
+        <div>
+          <h3>Trees: walking down, and walking across</h3>
+          <p>When the data finally branches, recursion comes free. The two ways to walk a tree: DFS down (inorder, kth smallest, insert and delete in a BST, balanced tree) and BFS across (level order, right side view). Seven problems, two directions.</p>
+          <div class="tags"><span>Binary Tree</span><span>DFS &amp; BFS</span><span>Python</span><span class="meta">· 9 min read · Dec 1, 2026</span></div>
+        </div>
+      </a>
 
-    <div class="entry soon">
-      <div class="day"><div class="d">Day</div><div class="n">13</div></div>
-      <div>
-        <h3>Dynamic Programming: subproblems that remember <span class="badge">coming soon</span></h3>
-        <p>The one I keep saying is next. When two branches of an exhaustive search solve the identical subproblem, memoisation writes the answer down once instead of re-deriving it: the bridge from brute-force search to something far faster.</p>
-        <div class="tags"><span>Dynamic Programming</span><span>Memoisation</span></div>
+      <a class="entry reveal" href="data-structures-09-graphs.html">
+        <div class="day"><div class="d">Day</div><div class="n">09</div></div>
+        <div>
+          <h3>Graphs: the grid is a graph</h3>
+          <p>The gentlest on-ramp to graphs is a grid. Counting islands, flood fill, the biggest island, rotting oranges spreading minute by minute, and a shortest path. A grid is just a graph in disguise, and the DFS and BFS from the trees day are already most of the toolkit, plus one new chore: marking where you've been.</p>
+          <div class="tags"><span>Graphs</span><span>BFS &amp; DFS</span><span>Python</span><span class="meta">· 9 min read · Dec 9, 2026</span></div>
+        </div>
+      </a>
+    </div>
+
+    <div class="group" id="g-heaps">
+      <div class="group-head"><h4>Heaps &amp; Intervals</h4><span class="gcount"></span></div>
+
+      <a class="entry reveal" href="data-structures-12-heaps.html">
+        <div class="day"><div class="d">Day</div><div class="n">12</div></div>
+        <div>
+          <h3>Heaps: keep only what's still in play</h3>
+          <p>Three problems (Kth Largest in a Stream, Meeting Rooms, Meeting Rooms II) and the structure that answers one question instantly: what's the smallest thing in here right now? The trick each time is choosing what to keep in the heap, the k largest numbers or the rooms still busy, so the answer is always sitting on top.</p>
+          <div class="tags"><span>Heap</span><span>Priority Queue</span><span>Python</span><span class="meta">· 7 min read · Dec 14, 2026</span></div>
+        </div>
+      </a>
+    </div>
+
+    <div class="group" id="g-dp">
+      <div class="group-head"><h4>Recursion &amp; Dynamic Programming</h4><span class="gcount"></span></div>
+
+      <a class="entry reveal" href="data-structures-10-kadanes.html">
+        <div class="day"><div class="d">Day</div><div class="n">10</div></div>
+        <div>
+          <h3>Kadane's Algorithm: the running best</h3>
+          <p>Back to a flat array, and my first real taste of dynamic programming. The maximum-subarray problem in one pass: at each number, decide whether to extend the run you're on or start fresh, and keep the best total you've ever seen. Then the circular version, which is just Kadane's run twice and subtracted.</p>
+          <div class="tags"><span>Kadane's</span><span>Dynamic Programming</span><span>Python</span><span class="meta">· 7 min read · Dec 11, 2026</span></div>
+        </div>
+      </a>
+
+      <a class="entry reveal" href="data-structures-11-backtracking.html">
+        <div class="day"><div class="d">Day</div><div class="n">11</div></div>
+        <div>
+          <h3>Backtracking: one template, every arrangement</h3>
+          <p>Seven problems (subsets, combinations, permutations, combination sum, letter combinations) that all turned out to be the same five-line template. Save, loop the choices, skip the bad ones, choose, recurse, undo. Each problem just turns three dials: when to save, what the choices are, and what to forbid.</p>
+          <div class="tags"><span>Backtracking</span><span>Recursion</span><span>Python</span><span class="meta">· 10 min read · Dec 13, 2026</span></div>
+        </div>
+      </a>
+
+      <div class="entry soon">
+        <div class="day"><div class="d">Day</div><div class="n">13</div></div>
+        <div>
+          <h3>Dynamic Programming: subproblems that remember <span class="badge">coming soon</span></h3>
+          <p>The one I keep saying is next. When two branches of an exhaustive search solve the identical subproblem, memoisation writes the answer down once instead of re-deriving it: the bridge from brute-force search to something far faster.</p>
+          <div class="tags"><span>Dynamic Programming</span><span>Memoisation</span></div>
+        </div>
       </div>
     </div>
   </section>
@@ -197,8 +241,43 @@
 </footer>
 
 <script>
+// Scroll-reveal
 const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// Fill group counts (so they never drift as posts are added)
+document.querySelectorAll('.group').forEach(g=>{
+  const pub=g.querySelectorAll('.entry:not(.soon)').length;
+  const soon=g.querySelectorAll('.entry.soon').length;
+  const c=g.querySelector('.gcount');
+  if(c){let t=pub+' post'+(pub===1?'':'s');if(soon)t+=' · '+soon+' coming';c.textContent=t;}
+});
+
+// Live filter
+const q=document.getElementById('q');
+const clearBtn=document.getElementById('qclear');
+const entries=[...document.querySelectorAll('.entry')];
+const groups=[...document.querySelectorAll('.group')];
+const seriesEls=[...document.querySelectorAll('.series')];
+const jumpnav=document.getElementById('jumpnav');
+const noresults=document.getElementById('noresults');
+entries.forEach(e=>e.dataset.s=e.textContent.toLowerCase().replace(/\s+/g,' '));
+function applyFilter(){
+  const term=q.value.trim().toLowerCase();
+  let any=false;
+  entries.forEach(e=>{
+    const m=!term||e.dataset.s.includes(term);
+    e.classList.toggle('hide',!m);
+    if(m){e.classList.add('in');any=true;}
+  });
+  groups.forEach(g=>g.classList.toggle('hide',!g.querySelector('.entry:not(.hide)')));
+  seriesEls.forEach(s=>s.classList.toggle('hide',!s.querySelector('.entry:not(.hide)')));
+  if(jumpnav)jumpnav.classList.toggle('hide',term!=='');
+  noresults.hidden=term===''||any;
+}
+q.addEventListener('input',applyFilter);
+q.addEventListener('keydown',e=>{if(e.key==='Escape'){q.value='';applyFilter();}});
+if(clearBtn)clearBtn.addEventListener('click',()=>{q.value='';applyFilter();q.focus();});
 </script>
 </body>
 </html>

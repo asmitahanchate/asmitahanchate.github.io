@@ -34,7 +34,8 @@ nav .links a:hover,nav .links a.here{color:var(--accent)}
 @media(max-width:430px){.phead h1{font-size:32px}}
 
 /* ===== Two-folder hub: side-by-side panels, each a compact table with its own search + pagination ===== */
-.folders{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start;margin-top:48px}
+.hubwrap{max-width:1500px}
+.folders{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;margin-top:48px}
 @media(max-width:860px){.folders{grid-template-columns:1fr;gap:22px}}
 
 .folder{border:1px solid var(--line);border-radius:16px;background:rgba(255,253,248,.5);padding:28px 26px 22px}
